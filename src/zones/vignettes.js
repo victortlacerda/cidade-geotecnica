@@ -312,6 +312,9 @@ export function buildZones(ctx) {
   // ===================================================== I — Geotecnia ambiental: aterro sanitário (canto esquerdo da área afastada)
   // Fica na metade de trás do lote, ao lado da rua que sai do portal do túnel: os caminhões de lixo vêm da cidade pelo túnel.
   {
+    // grupo escondido durante a I1 (que anima o aterro em corte)
+    const ig = new THREE.Group(); ig.name = 'i-land'; ctx.add(ig);
+    const add = (o) => ig.add(o);
     const cx = -71, cz = -138;
     add(box(27, 0.25, 23, 0x1d1f23, cx, 0.12, cz));                                   // manta de fundo aparente na borda
     [[25, 21, 2.2], [20, 16, 2.2], [15, 11, 2.0]].forEach(([w, d, h], i) => {

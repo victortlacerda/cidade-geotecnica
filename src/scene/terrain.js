@@ -260,8 +260,9 @@ export function strataWallGeometry(pts, hFn = H) {
       const res = Math.min(3.2, top);
       return { ys: [h, Math.min(h, top), Math.min(h, res), -8, WORLD.bottom, WORLD.bottom, WORLD.bottom, WORLD.bottom, WORLD.bottom], hill: true };
     }
-    const B = bounds(x, z);
-    return { ys: [hFn(x, z), B.b1, B.b2, B.naTop, B.naBot, B.b3, B.b4, B.b5, WORLD.bottom] };
+    // as camadas ficam limitadas à superfície (cavas abertas na face do corte aparecem vazias)
+    const B = bounds(x, z), h = hFn(x, z), m = (v) => Math.min(v, h);
+    return { ys: [h, m(B.b1), m(B.b2), m(B.naTop), m(B.naBot), m(B.b3), m(B.b4), m(B.b5), WORLD.bottom] };
   };
   const colorFor = (A, Bq, L) => {
     if (A.hill && Bq.hill) return HILLC[Math.min(L, 3)];
