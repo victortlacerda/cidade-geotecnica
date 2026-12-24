@@ -189,7 +189,7 @@ export function createTerrain() {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const top = new THREE.Mesh(g, detail(withHoles(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), 'terrain-holes'), 'terrain'));
+  const top = new THREE.Mesh(g, detail(withHoles(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), 'terrain-holes'), 'terrain'));
   top.customDepthMaterial = withHoles(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'terrain-holes-depth');
   top.receiveShadow = true; top.castShadow = true;
   group.add(top);

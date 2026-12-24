@@ -8,7 +8,7 @@ Uma cidade 3D interativa onde cada obra de engenharia geotécnica pode ser abert
 
 ## 55 obras animadas em corte
 
-A cidade tem oito zonas temáticas. Clique numa zona para ver o catálogo de obras e escolha **Ver em corte**: a câmera entra na seção do terreno e a obra é executada etapa por etapa. O painel lateral explica cada fase, e dá para pausar, mudar a velocidade e ligar ou desligar os rótulos.
+A cidade tem dez zonas temáticas. Clique numa zona para ver o catálogo de obras e escolha **Ver em corte**: a câmera entra na seção do terreno e a obra é executada etapa por etapa. O painel lateral explica cada fase, e dá para pausar, mudar a velocidade e ligar ou desligar os rótulos.
 
 ![Cortina atirantada (D5) em corte](docs/img/d5-cortina-atirantada.jpg)
 
@@ -19,6 +19,8 @@ A cidade tem oito zonas temáticas. Clique numa zona para ver o catálogo de obr
 | ![Estabilidade de encostas](docs/img/f1-estabilidade-encostas.jpg) | ![Aterro sobre solo mole](docs/img/f4-aterro-solo-mole.jpg) |
 | **Barragem de terra (H1)** | **Pilha de rejeitos (H4)** |
 | ![Barragem de terra](docs/img/h1-barragem.jpg) | ![Pilha de rejeitos](docs/img/h4-pilha-rejeitos.jpg) |
+| **Ponte com fundação em rio (J1)** | **Aterro sanitário (I1)** |
+| ![Ponte com fundação em rio](docs/img/j1-ponte.jpg) | ![Aterro sanitário](docs/img/i1-aterro-sanitario.jpg) |
 
 ## Zonas e obras
 
@@ -44,11 +46,14 @@ Um rio corre atrás da cidade. Do outro lado fica uma área afastada com as zona
 - **Explorar ou tour guiado:** navegue livremente ou deixe a câmera passear pelas zonas.
 - **Vista em corte:** o terreno se abre e mostra as camadas reais da cidade, como argila, areia, silte, rocha e nível d'água.
 - **Sequência animada:** cada obra segue as etapas reais de execução, com o painel explicando o porquê de cada uma.
-- **Dia e noite:** ciclo de iluminação com as janelas acesas à noite.
+- **Dia, noite e chuva:** janelas e postes acesos à noite, chão molhado e poças na chuva.
+- **Gráficos realistas:** solo, concreto e asfalto com textura gerada por código, sombras nítidas, reflexo na água e máquinas detalhadas, com modo leve para celular.
 - **Cidade viva:** carros, pessoas e máquinas circulando.
 - **Leve:** roda no navegador, inclusive no celular.
 
-![A cidade à noite](docs/img/cidade-noite.jpg)
+| Noite | Chuva |
+|---|---|
+| ![A cidade à noite](docs/img/cidade-noite.jpg) | ![Canteiro na chuva](docs/img/chuva.jpg) |
 
 ## Rodar no seu computador
 

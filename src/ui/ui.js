@@ -246,7 +246,7 @@ export function initUI({ engine, controls, dn, section, works }) {
       <header><div class="L">${id}</div><div><h2>${c.nome}</h2><p class="sub">${c.sub}</p></div>
       <button class="x" aria-label="Sair da vista em corte">${SVG.x}</button></header>
       <h3>${c.tit || 'Etapas do ciclo'}</h3>
-      <ol class="steps-list" id="stl">${c.steps.map((st, i) => `<li data-i="${i}"><span class="num">${i + 1}</span><div><b>${st.t}</b><p>${st.d}</p><i class="bar"><u></u></i></div></li>`).join('')}</ol>
+      <ol class="steps-list" id="stl">${c.steps.map((st, i) => `<li data-i="${i}"><span class="num">${i + 1}</span><div><b>${st.t}</b><p>${st.d}</p><i class="pbar"><u></u></i></div></li>`).join('')}</ol>
       ${c.note ? '<p class="note" id="w-note"></p>' : ''}
       <div class="ctl">
         <button id="w-play" aria-pressed="true" title="Pausar / continuar">Pausar</button>
@@ -317,7 +317,7 @@ export function initUI({ engine, controls, dn, section, works }) {
     const id = TOUR_ORDER[tourIdx], z = zonas[id];
     $('t-card').innerHTML = `<div class="k">Passo ${tourIdx + 1} de ${TOUR_ORDER.length} · Zona ${id}</div><h2>${z.nome}</h2><p>${ZONE_INFO[id].curta}</p>`;
     $('t-steps').innerHTML = `<button class="nav" id="t-prev" aria-label="Anterior">‹</button>` +
-      TOUR_ORDER.map((k, i) => `<button data-i="${i}" ${i === tourIdx ? 'aria-current="step"' : ''} aria-label="Zona ${k}, ${zonas[k].nome}">${i + 1}</button>`).join('') +
+      TOUR_ORDER.map((k, i) => `<button class="tn" data-i="${i}" ${i === tourIdx ? 'aria-current="step"' : ''} aria-label="Zona ${k}, ${zonas[k].nome}">${i + 1}</button>`).join('') +
       `<button class="nav" id="t-next" aria-label="Próximo">›</button>`;
     $('t-prev').onclick = () => goTour(tourIdx - 1); $('t-next').onclick = () => goTour(tourIdx + 1);
     $('t-steps').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => goTour(+b.dataset.i)));

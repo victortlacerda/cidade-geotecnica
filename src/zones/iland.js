@@ -23,7 +23,7 @@ const LIFT = [0.68, 3.68], COVD = 0.4, FC = 0.6, FS = 0.25;                     
 const NA = -9.7, ZL0 = -124.5, ZL1 = -118.5, LB = -1.6;                                  // nível d'água; lagoa de chorume
 const ZW = [-150.5, -116.2], GD = [-140, -134];                                          // poços de monitoramento; drenos de gás
 const fmt = (v, n = 1) => v.toFixed(n).replace('.', ',');
-const pit = (z) => Math.max(EB, Math.min(0, -(z - ZE0) / SL, -(ZE1 - z) / SL));           // fundo escavado (0 fora da cava)
+const pit = (z) => Math.max(EB, Math.min(0, Math.max(-(z - ZE0) / SL, -(ZE1 - z) / SL)));           // fundo escavado (0 fora da cava)
 const mound = (z, h) => Math.min(h, (z - ZE0) / SL, (ZE1 - z) / SL);                     // topo de uma camada, com talude 1:2 nas bordas
 const T_EX0 = 3, T_EX1 = 16, T_LN0 = 18, T_CLY = 25, T_GMB = 30, T_DRN = 37, T_LN1 = 41, T_W0 = 43, T_W1 = 64, T_W2 = 84, T_LCH = 86, T_LCH1 = 100, T_FC0 = 102, T_FC1 = 120, T_MO0 = 122, END = 148;
 export const I1_STARTS = [0, T_LN0, T_W0, T_LCH, T_FC0, T_MO0];
@@ -102,7 +102,7 @@ export function createI1(engine, section) {
           // cobertura final
           if (t >= T_FC0 && z > ZE0 - 1 && z < ZE1 + 1) { const f = ease(win(t, T_FC0, T_FC0 + 10)), g = ease(win(t, T_FC0 + 9, T_FC1)); const fz = front(t, T_FC0, T_FC0 + 10); if (z < fz) top = band(top, top + FC * f, C.fc); if (t >= T_FC0 + 9 && z < front(t, T_FC0 + 9, T_FC1)) top = band(top, top + FS * g, C.fs); }
           // lagoa de chorume
-          if (z > ZL0 && z < ZL1 && t >= T_LN0) { const d = Math.max(LB, Math.min(0, -(z - ZL0) / 1.2, -(ZL1 - z) / 1.2)); band(d - 0.12, d, C.lagM); if (t >= T_LCH) band(d, Math.max(d, -0.45 * ease(win(t, T_LCH, T_LCH1)) + LB * (1 - ease(win(t, T_LCH, T_LCH1)))), C.lagL); top = Math.min(0, d - 0); }
+          if (z > ZL0 && z < ZL1 && t >= T_LN0) { const d = Math.max(LB, Math.min(0, Math.max(-(z - ZL0) / 1.2, -(ZL1 - z) / 1.2))); band(d - 0.12, d, C.lagM); if (t >= T_LCH) band(d, Math.max(d, -0.45 * ease(win(t, T_LCH, T_LCH1)) + LB * (1 - ease(win(t, T_LCH, T_LCH1)))), C.lagL); top = Math.min(0, d - 0); }
           o.top = top;
           const grass = t >= T_FC1 - 4 && z > ZE0 - 1 && z < ZE1 + 1 && top > 0.2;
           o.topC.set(grass ? 0x6f9c50 : top > 0.05 ? (t >= T_FC0 ? 0xb0683f : 0x8f8368) : top < -0.05 ? 0x4e3a26 : 0x6f9c50);
@@ -112,7 +112,7 @@ export function createI1(engine, section) {
           const e = exc(t);
           // a face do corte acompanha a cava (para ela aparecer vazia)
           if (t < 0.3) S.ek = -1;
-          const ek = Math.round(e * 20); if (ek !== S.ek) { S.ek = ek; H.section.setSurface((x, z) => Math.min(HT(x, z), pit(z) * e, z > ZL0 && z < ZL1 && t >= T_LN0 ? Math.max(LB - 0.12, Math.min(0, -(z - ZL0) / 1.2, -(ZL1 - z) / 1.2)) : 0)); H.section.rebuildFace(); }
+          const ek = Math.round(e * 20) + (t >= T_LN0 ? 100 : 0); if (ek !== S.ek) { S.ek = ek; H.section.setSurface((x, z) => Math.min(HT(x, z), pit(z) * e, z > ZL0 && z < ZL1 && t >= T_LN0 ? Math.max(LB - 0.12, Math.min(0, Math.max(-(z - ZL0) / 1.2, -(ZL1 - z) / 1.2))) : 0)); H.section.rebuildFace(); }
           backW.visible = e > 0.01; backW.scale.y = Math.max(0.001, e);
           // máquinas
           ex.group.visible = t < T_EX1 + 1; if (ex.group.visible) { place(ex.group, X1 + 5, ZM - 6 + 12 * win(t, T_EX0, T_EX1), -Math.PI / 2, 0); ex.update(tAbs * 1.3); }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Kit, P, kitMesh } from '../kit/kit.js';
 import { PIT, PIT_RECT, RAMP_RECT, strataWallGeometry, setPitOpen } from '../scene/terrain.js';
 
 // Casca da cava urbana da Zona D (estado "pronto" da vista geral): piso, paredes em camadas e rampa.
@@ -27,6 +28,7 @@ export function buildPitShell() {
   // piso
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshStandardMaterial({ color: 0xd9bb7c, roughness: 1 }));
   floor.rotation.x = -Math.PI / 2; floor.position.set((x0 + x1) / 2, -DEPTH + 0.01, (z0 + z1) / 2); floor.receiveShadow = true; g.add(floor);
+  { const cl = new Kit(); for (let i = 0; i < 110; i++) { const a = (i * 0.618) % 1, b = (i * 0.7549) % 1, r = 0.07 + 0.2 * ((i * 0.37) % 1) ** 2, e = i % 3 === 0; cl.sph(r, [0xb99a5e, 0xa5854e, 0xc9ab6e][i % 3], x0 + 0.5 + a * (x1 - x0 - 1), -DEPTH + r * 0.3, e ? z0 + 0.35 + b * 0.8 : z0 + 0.5 + b * (z1 - z0 - 1), P.conc, 0.7, 5); } const m = kitMesh(cl.geo()); m.castShadow = false; g.add(m); }
   // rampa: piso inclinado e paredes laterais
   const rg = new THREE.BufferGeometry();
   rg.setAttribute('position', new THREE.Float32BufferAttribute([RAMP_RECT.x0, -DEPTH, RAMP_RECT.z0, RAMP_RECT.x1, -DEPTH, RAMP_RECT.z0, RAMP_RECT.x0, 0.02, RAMP_RECT.z1, RAMP_RECT.x1, 0.02, RAMP_RECT.z1], 3));

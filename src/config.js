@@ -108,7 +108,7 @@ export const ZONE_INFO = {
   I: { curta: 'Geotecnia ambiental: aterro sanitário, proteção do solo e da água subterrânea e áreas contaminadas.' },
   J: { curta: 'Pontes e obras dentro d\'água: a fundação dos pilares no leito do rio e as ensecadeiras que permitem trabalhar a seco.' },
 };
-export const TOUR_ORDER = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
-export const ZONE_LIST = [...TOUR_ORDER, 'J'];
+export const TOUR_ORDER = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+export const ZONE_LIST = TOUR_ORDER;
 // ponto de referência (rótulo e câmera) de cada zona: centro da área
 export const ZONE_POS = Object.fromEntries(Object.entries(ZONE_RECT).map(([k, r]) => [k, [(r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2]]));

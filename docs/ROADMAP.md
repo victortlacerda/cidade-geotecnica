@@ -1,8 +1,53 @@
 # 🏗️ Cidade Geotécnica 3D — Roadmap e Planejamento
 
-> Nome provisório. Versão 4.0 (prévia, ramo graficos-realistas) · 23/12/2026
-> Status: **Fase 1b em andamento**, com 52 obras animadas em corte: Zona A (A1, A2, A5), B (B1 a B6), C (C1, C2, C3, C4, C6, C7, C13, C14), D (D1 a D8, D10, D11, D14), E (E1, E2, E4, E5, E6), F (F1 a F5), **G (G1 a G12)** e H (H1, H4). Falta você confirmar as sequências e os valores de exemplo.
+> Nome provisório. Versão 4.0 · 24/12/2026
+> Status: **55 obras animadas em corte, de 79 no catálogo. O conteúdo NÃO está pronto**: em 23/12/2026 a prioridade mudou para os gráficos (v4.0). Para retomar, veja **Onde paramos** logo abaixo.
 > Publicação: site em https://victortlacerda.github.io/cidade-geotecnica/, atualizado sozinho a cada envio para a `main` (GitHub Actions).
+
+---
+
+## 📍 Onde paramos (leia primeiro)
+
+Em 23/12/2026 as obras foram pausadas para refazer os gráficos. **Nada foi cancelado.** A última obra feita foi a **I1 (aterro sanitário, v3.18)**, e a próxima da fila era a **I2**.
+
+### Feito e a fazer, por zona
+
+| Zona | Animadas | Faltam |
+|------|:---:|------|
+| A Túneis | 3 de 3 | nenhuma |
+| B Fundação direta | 6 de 6 | nenhuma |
+| C Fundação profunda | 8 de 15 | C5 ômega, C8 trilho metálico, C9 helicoidal, C10 raiz, C11 Strauss, C12 Franki, C15 radier estaqueado |
+| D Escavações e contenções | 11 de 14 | D9 muro de bloco cheio, D12 estaca prancha, D15 rebaixamento do lençol |
+| E Vias e pavimentos | 5 de 7 | E7 drenagem viária, E8 estabilização de subleito |
+| F Obras de terra e encostas | 5 de 8 | F6 solos colapsíveis, F7 solos expansivos, F9 drenagem em obras de terra |
+| G Investigação e ensaios | 12 de 13 | G13 laboratório (prédio-ícone, sem animação de obra) |
+| H Barragens e rejeitos | 2 de 6 | H2 enrocamento, H3 barragem de rejeitos (alteamentos), H5 pilha de estéril, H6 vertedouro e drenagem interna |
+| I Geotecnia ambiental | 1 de 5 | I2 remediação, I3 poços de monitoramento, I4 encerramento de aterro, I5 tratamento de chorume |
+| J Pontes e obras em rio | 2 de 2 | nenhuma (ideias: proteção de margens, dragagem) |
+| **Total** | **55 de 79** | **24** |
+
+### Ordem proposta para retomar
+
+- [ ] 1. I2 e I3 (prioridade 2)
+- [ ] 2. G13, que fecha a Zona G e já abre caminho para o repositório de estudo
+- [ ] 3. H3, H2, H5, H6
+- [ ] 4. C10, C5, C12, C15, C11, C8, C9
+- [ ] 5. D12, D15, D9
+- [ ] 6. F6, F7, F9, E7, E8, I4, I5
+- [ ] 7. Fases 9 a 13 (seção 8): cidade unificada, interação, **repositório de estudo com links**, arquivos locais, polimento e publicação
+
+### O que depende de você
+
+As sequências e os valores das 55 obras ainda esperam sua confirmação (já respondidas: decisões da Zona A em 4.2.1 e camisa metálica na J1); os números são **exemplo, não é de projeto**.
+
+- [ ] Sequências das zonas A (4.3), B (4B), C (4C), D (4D), E (4E), F (4F), G (4G) e H (4H)
+- [ ] J1: comprimento e diâmetro das estacas, camisa perdida ou recuperada, ensecadeira ou forma suspensa
+- [ ] J2: espessura do selo e verificação de sifonamento
+- [ ] I1: espessuras, geomembrana simples ou dupla, altura final
+- [ ] G12: inclinômetro no aterro, na encosta ou na escavação
+- [ ] Mapa: altura da ponte e túnel em corte sob o rio
+- [ ] Lista de obras da Zona I
+- [ ] Perguntas abertas da seção 10 (nome do app, público, variantes de barragem)
 
 ---
 
@@ -10,7 +55,7 @@
 
 1. Marque `[x]` no que você concorda ou já está decidido.
 2. Nas **Decisões (seção 5)**, escreva sua escolha em `Sua resposta:`. Concordou com a minha recomendação? Escreva "ok".
-3. Trabalhamos **uma zona por vez** (seção 6). Hoje o foco é a **Zona A — Túneis** (seção 4).
+3. Trabalhamos **uma zona por vez** (seção 6). A fila atual está em **Onde paramos**.
 4. Me devolva o arquivo. Eu atualizo, registro no **Log de decisões (seção 11)** e avançamos.
 5. Ideia nova? Coloque na **seção 3 (Banco de ideias)**. Nada se perde, mesmo que fique para depois.
 
@@ -18,16 +63,18 @@
 
 ## 0. Painel de andamento
 
-| Zona | Catálogo confirmado | Fichas das obras | Modelagem | Animação | Revisão |
-|------|:---:|:---:|:---:|:---:|:---:|
-| A — Túneis | [x] | [ ] (rascunho na seção 4, falta confirmar as sequências) | [ ] | [ ] | [ ] |
-| B — Fundação direta | [x] | [ ] | [ ] | [ ] | [ ] |
-| C — Fundação profunda | [x] | [ ] | [ ] | [ ] | [ ] |
-| D — Escavações e contenções | [x] | [ ] | [ ] | [ ] | [ ] |
-| E — Vias e pavimentos | [x] | [ ] | [ ] | [ ] | [ ] |
-| F — Obras de terra e encostas | [x] | [ ] | [ ] | [ ] | [ ] |
-| G — Investigação e ensaios | [x] | [ ] | [ ] | [ ] | [ ] |
-| H — Barragens e rejeitos | [x] | [ ] | [ ] | [ ] | [ ] |
+| Zona | Catálogo confirmado | Animadas em corte | Sequências e valores confirmados por você |
+|------|:---:|:---:|:---:|
+| A — Túneis | [x] | 3/3 | [ ] |
+| B — Fundação direta | [x] | 6/6 | [ ] |
+| C — Fundação profunda | [x] | 8/15 | [ ] |
+| D — Escavações e contenções | [x] | 11/14 | [ ] |
+| E — Vias e pavimentos | [x] | 5/7 | [ ] |
+| F — Obras de terra e encostas | [x] | 5/8 | [ ] |
+| G — Investigação e ensaios | [x] | 12/13 | [ ] |
+| H — Barragens e rejeitos | [x] | 2/6 | [ ] |
+| I — Geotecnia ambiental | [ ] | 1/5 | [ ] |
+| J — Pontes e obras em rio | [x] | 2/2 | [ ] |
 
 ---
 
@@ -104,9 +151,9 @@ Legenda. **Origem:** ✅ você citou (na conversa ou no checklist) · 💡✔ su
 
 | Obra | Origem | Ideia da animação | Corte (subsolo) | P |
 |------|--------|-------------------|-----------------|---|
-| [ ] A1 Túnel TBM (tuneladora) | ✅ | Cabeça de corte girando, aduelas, correia de bota-fora | Frente, escudo, anéis, solo e lençol | 1 |
-| [ ] A2 Túnel NATM | ✅ | Escavação em avanço, concreto projetado, cambotas | Seções de avanço, revestimento primário | 1 |
-| [ ] A5 Emboque / portal em encosta | 💡✔ | Contenção do portal, escavação inicial | Maciço e cobertura sobre o túnel | 3 |
+| [x] A1 Túnel TBM (tuneladora) | ✅ | Cabeça de corte girando, aduelas, correia de bota-fora | Frente, escudo, anéis, solo e lençol | 1 |
+| [x] A2 Túnel NATM | ✅ | Escavação em avanço, concreto projetado, cambotas | Seções de avanço, revestimento primário | 1 |
+| [x] A5 Emboque / portal em encosta | 💡✔ | Contenção do portal, escavação inicial | Maciço e cobertura sobre o túnel | 3 |
 
 **Zona B — Fundação direta**
 
@@ -213,7 +260,7 @@ Legenda. **Origem:** ✅ você citou (na conversa ou no checklist) · 💡✔ su
 | [ ] H5 Pilha de estéril | 💡✔ | Basculamento por caminhões, bancos | Bancos e fundação | 3 |
 | [ ] H6 Vertedouro e drenagem interna de barragens | 💡✔ | Vertedouro em operação, filtros e drenos | Filtro, dreno de pé e fluxo | 3 |
 
-**Resumo:** 73 obras no catálogo (A3 · B6 · C16 · D14 · E7 · F8 · G13 · H6). Não precisa fazer todas. O catálogo guarda tudo; você escolhe, zona a zona, o que entra em P1. Muitas obras de uma mesma zona compartilham o cenário, o corte e as máquinas (as estacas, por exemplo), então acrescentar uma variante costuma custar bem menos que a primeira.
+**Resumo:** 79 obras no catálogo (A3 · B6 · C15 · D14 · E7 · F8 · G13 · H6 · I5 · J2). Não precisa fazer todas. O catálogo guarda tudo; você escolhe, zona a zona, o que entra em P1. Muitas obras de uma mesma zona compartilham o cenário, o corte e as máquinas (as estacas, por exemplo), então acrescentar uma variante costuma custar bem menos que a primeira.
 
 ### 2.4 Onde foi parar cada item do seu checklist
 
@@ -931,13 +978,14 @@ Vi só as imagens do vídeo, sem áudio. Parece um site WebGL; não consigo conf
 | 06/11/2026 | v3.16: **J2 (ensecadeira) animada em corte** no rio ao lado da ponte, com cravação, selo submerso, esgotamento com escoras, equilíbrio do selo, bloco e pilar a seco e extração; GitHub Pages religado | Aguardando suas correções; próxima: J1 (fundação do pilar da ponte) ou I1 |
 | 07/11/2026 | v3.17: **J1 (ponte com fundação em rio) animada em corte**, com estacas escavadas com camisa metálica, blocos, pilares, vigas e laje; ponte fixa refeita para combinar | Aguardando suas correções; próxima: I1 (aterro sanitário) |
 | 08/11/2026 | v3.18: **I1 (aterro sanitário) animado em corte**: célula, impermeabilização de fundo, lixo em camadas, drenos de gás, chorume até a lagoa, cobertura final e poços de monitoramento; face do corte com camadas limitadas à superfície | Aguardando suas correções; próximas: I2 a I5, G13 ou P3 da Zona H |
-| 23/12/2026 | v4.0 (prévia): **gráficos realistas, fase 1**, em `src/scene/realism.js` (vale para as 55 obras sem mudar cada uma) | Aguardando sua aprovação para ir ao site |
+| 23/12/2026 | v4.0 (prévia): **gráficos realistas, fase 1**, em `src/scene/realism.js` (vale para as 55 obras sem mudar cada uma) | Aprovada em 24/12 |
+| 24/12/2026 | v4.0: **gráficos realistas, fases 2 e 3**, no site. Decisão sua: prioridade mudou das obras para os gráficos; as obras ficam **pausadas, não encerradas**, com a fila em **Onde paramos** | Próxima obra ao retomar: I2 (remediação de área contaminada) |
 
 ## Gráficos realistas (v4.0)
 
 Tudo gerado por código, sem arquivos de imagem.
 
-**Fase 1, feita (prévia no ramo `graficos-realistas`):**
+**Fase 1, feita:**
 - [x] Textura e relevo por camada: solo superficial com raízes e pedras, argila fissurada, areia com estratificação, silte laminado, rocha alterada em blocos, rocha sã fraturada
 - [x] Terreno com solo compactado, pedrisco, grama e calçada com juntas; asfalto com agregado, remendos e trincas; concreto com manchas; pintura de máquina com poeira
 - [x] Céu com nuvens que também ilumina a cena e aparece nos reflexos (vidro, aço, água)
@@ -946,14 +994,31 @@ Tudo gerado por código, sem arquivos de imagem.
 - [x] Noite com poças de luz e postes nas ruas transversais; luz de obra no corte à noite
 - [x] Botão HD/SD, com queda automática para SD em computador lento
 
-**Fase 2, a fazer (em ordem de ganho):**
-- [ ] Juntar objetos fixos por material (hoje cerca de 2.600 chamadas de desenho na visão geral, contando as sombras) para sobrar desempenho
-- [ ] Máquinas remodeladas: esteira com sapatas, cabine com vidro, mangueiras, cilindros, faróis
-- [ ] Pessoas com braços, pernas, capacete e colete refletivo
-- [ ] Poeira, lama, respingos de concreto, fumaça de escapamento e marcas de pneu
-- [ ] Prédios com volume real: sacadas, térreo com lojas, caixa d'água, antenas
-- [ ] Canteiros com tapume, andaimes, vergalhões, paletes e placas
-- [ ] Margem do rio com pedras e vegetação, espuma nos pilares e reflexo do entorno na água
-- [ ] Solo escavado irregular (marcas de caçamba nos taludes e no fundo das cavas)
+**Fase 2, feita:**
+- [x] Objetos fixos juntados por trecho da cidade, para sobrar desempenho
+- [x] Máquinas remodeladas: esteira com sapatas, cabine, mangueiras, cilindros, faróis
+- [x] Pessoas com braços, pernas, capacete e colete refletivo, andando
+- [x] Poeira das rodas, fumaça de escapamento, vapor do asfalto e marcas de pneu
+- [x] Prédios com volume: platibanda, sacadas, térreo com lojas e toldo, caixa d'água, antena, condensadoras
+- [x] Canteiros com tapume, andaime, vergalhões, paletes de blocos e tijolos, contêiner, banheiros químicos, tubos, gerador e placas (somem sozinhos na zona aberta em corte)
+- [x] Margem do rio com pedras e capim, espuma nos pilares e na ensecadeira, reflexo do entorno na água
+- [x] Marcas de caçamba nas paredes escavadas e torrões no fundo da cava da D
 
-**Fase 3, opcional:** chuva e solo molhado, câmera cinematográfica com desfoque no tour guiado, sons de obra, modelos prontos .glb (aumentam muito o tamanho do arquivo), migração para WebGPU.
+**Fase 3, feita:**
+- [x] Chuva com chão molhado, poças e céu fechado
+- [x] Tour guiado com câmera girando devagar e fundo desfocado
+- [x] Sons do canteiro, gerados por código e desligados no início
+- [x] Menu de ambiente (qualidade, chuva, sons) no lugar do botão HD/SD
+
+**Corrigido no caminho:**
+- [x] I1: a célula e a lagoa apareciam com paredes verticais; agora têm os taludes descritos no texto (1:2 na célula)
+- [x] Título das obras não é mais cortado pela barra de progresso do painel
+- [x] Morro ao fundo da H1 e da H4 não fica mais transparente visto por dentro do corte
+- [x] Tour guiado passa também pela Zona J
+
+**Fica para depois:**
+- [ ] Respingos de concreto na concretagem e lama grudada nos pneus
+- [ ] Interior das cabines das máquinas
+- [ ] Medir quadros por segundo no seu computador e no celular
+
+**Não recomendo agora:** modelos prontos .glb (deixam o app pesado, exigem cuidar de licença e destoam das máquinas atuais) e migração para WebGPU (exigiria reescrever as texturas, que hoje funcionam em mais aparelhos).
