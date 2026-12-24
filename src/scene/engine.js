@@ -25,7 +25,7 @@ export function createEngine(canvas) {
   resize();
 
   // qualidade gráfica: 'alta' (sombra 4096, oclusão de ambiente e brilho) ou 'leve' (desenho direto na tela)
-  const gfx = { level: 'alta', listeners: [], pipe: null, auto: true, slow: 0 };
+  const gfx = { level: 'alta', listeners: [], pipe: null, auto: true, slow: 0, section: null, dof: 0, focus: 100 };
   function setGfx(level, auto = false) {
     gfx.level = level; gfx.auto = auto; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, level === 'alta' ? 1.75 : 1.25)); resize();
     if (!auto) try { localStorage.setItem('gfx', level); } catch { /* sem armazenamento */ }
@@ -43,7 +43,7 @@ export function createEngine(canvas) {
     const t = clock.elapsedTime;
     for (const u of updaters) u(dt, t);
     renderer.info.reset();
-    if (gfx.level === 'alta') (gfx.pipe ??= createPipeline({ renderer, scene, camera })).render(); else { renderer.setRenderTarget(null); renderer.render(scene, camera); }
+    if (gfx.level === 'alta') { gfx.pipe ??= createPipeline({ renderer, scene, camera }); gfx.pipe.section = gfx.section; gfx.pipe.dof = gfx.dof; gfx.pipe.focus = gfx.focus; gfx.pipe.render(); } else { renderer.setRenderTarget(null); renderer.render(scene, camera); }
     stats.frames++;
     const now = performance.now();
     if (now - stats.last > 1000) { stats.fps = stats.frames * 1000 / (now - stats.last); stats.frames = 0; stats.last = now;

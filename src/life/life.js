@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { detail } from '../scene/realism.js';
+import { detail, uTime } from '../scene/realism.js';
+import { Kit, P, kitMaterial } from '../kit/kit.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ROADS, ROADS_REMOTE, LOOP_MERGE, rng } from '../config.js';
 import { H } from '../scene/terrain.js';
@@ -35,17 +36,11 @@ function roundedLoop(x0, x1, z0, z1, r, lane) {
 }
 
 function carGeometry() {
-  const body = new THREE.BoxGeometry(4.0, 1.0, 1.9); body.translate(0, 0.8, 0);
-  const cab = new THREE.BoxGeometry(2.1, 0.8, 1.7); cab.translate(-0.2, 1.6, 0);
-  const wl = [];
-  for (const x of [-1.3, 1.3]) for (const z of [0.95, -0.95]) { const w = new THREE.CylinderGeometry(0.42, 0.42, 0.3, 8); w.rotateX(Math.PI / 2); w.translate(x, 0.42, z); wl.push(w); }
-  // cor por vértice: carroceria branca (tingida pela instância), rodas escuras
-  const parts = [body, cab, ...wl].map((g) => g.index ? g.toNonIndexed() : g);
-  const cols = [];
-  parts.forEach((g, i) => { const c = i < 2 ? [1, 1, 1] : [0.14, 0.14, 0.16]; for (let k = 0; k < g.attributes.position.count; k++) cols.push(...c); });
-  const m = mergeGeometries(parts);
-  m.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-  return m;
+  const k = new Kit(), W = 0xffffff, D = 0x1b1c1f;
+  k.prof([[-2.0, 0.42], [2.0, 0.42], [2.05, 0.75], [1.75, 0.98], [0.95, 1.08], [-1.55, 1.12], [-2.0, 1.05]], 1.8, W, 0, 0, 0, P.tint, 0.1); k.prof([[-1.5, 1.08], [1.0, 1.05], [0.35, 1.58], [-0.95, 1.6]], 1.5, 0x17222a, 0, 0, 0, P.glass, 0.08); k.prof([[-0.98, 1.56], [0.38, 1.54], [0.3, 1.63], [-0.9, 1.65]], 1.36, W, 0, 0, 0, P.tint, 0.03);
+  for (const z of [-0.76, 0.76]) k.bar([-0.28, 1.08, z], [-0.3, 1.58, z * 0.92], 0.07, W, P.tint); for (const x of [-1.25, 1.25]) for (const z of [0.82, -0.82]) { k.cyl(0.36, 0.22, D, x, 0.36, z, 'z', P.rubber, 14); k.cyl(0.21, 0.24, 0xb9bdc3, x, 0.36, z, 'z', P.steel, 10); }
+  for (const z of [-0.62, 0.62]) k.box(0.1, 0.13, 0.34, 0xfff3cf, 1.98, 0.76, z, P.light).box(0.08, 0.13, 0.34, 0xc0201a, -2.0, 0.86, z, P.light); k.box(0.12, 0.16, 1.7, D, 2.0, 0.46, 0, P.dark).box(0.12, 0.16, 1.7, D, -1.98, 0.46, 0, P.dark).box(0.03, 0.12, 0.45, 0xe8e8e4, 2.07, 0.55, 0, P.conc);
+  return k.geo();
 }
 
 export function createTraffic(engine) {
@@ -67,7 +62,7 @@ export function createTraffic(engine) {
     const speed = 7 + R() * 3;
     for (let k = 0; k < n; k++) cars.push({ lp, s: (k / n) * lp.total + R() * 6, v: speed, c: palette[Math.floor(R() * palette.length)] });
   });
-  const mesh = new THREE.InstancedMesh(carGeometry(), new THREE.MeshStandardMaterial({ roughness: 0.7, vertexColors: true }), cars.length);
+  const mesh = new THREE.InstancedMesh(carGeometry(), kitMaterial(), cars.length);
   mesh.castShadow = true; mesh.receiveShadow = true;
   cars.forEach((c, i) => mesh.setColorAt(i, new THREE.Color(c.c)));
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
@@ -94,35 +89,40 @@ export function createTraffic(engine) {
 }
 
 // ---------- pessoas ----------
+// pessoa com pernas e braços que andam (o movimento é feito no shader: limb 1/2 = pernas, 3/4 = braços)
+function personGeometry(work) {
+  const k = new Kit(), W = 0xffffff, pant = work ? 0x2f3b4d : 0x3c4654, boot = work ? 0x2a211a : 0x2b2b2e;
+  [[1, -0.11], [2, 0.11]].forEach(([l, x]) => { k.limb = l; k.cyl(0.075, 0.8, pant, x, 0.48, 0, 'y', P.cloth, 8, 0.1).box(0.12, 0.1, 0.28, boot, x, 0.06, 0.05, P.rubber); });
+  k.limb = 0; const t = new THREE.CylinderGeometry(0.22, 0.18, 0.56, 10); t.scale(1, 1, 0.7); k.add(t, W, P.tintCloth, 0, 1.17, 0); k.sph(0.215, W, 0, 1.43, 0, P.tintCloth, 0.42, 8).cyl(0.06, 0.12, 0xd9ab84, 0, 1.54, 0, 'y', P.skin, 7).sph(0.125, 0xd9ab84, 0, 1.68, 0.01, P.skin, 1.12, 9);
+  if (work) { for (const y of [1.06, 1.22]) { const r = new THREE.CylinderGeometry(0.216, 0.21, 0.05, 10); r.scale(1, 1, 0.72); k.add(r, 0xe9f0d2, [0, 0.3, 0.3, 0.2], 0, y, 0); } k.add(new THREE.SphereGeometry(0.155, 10, 5, 0, 6.3, 0, 1.6), 0xf4f1ea, P.paint, 0, 1.71, 0); k.cyl(0.175, 0.02, 0xf4f1ea, 0, 1.71, 0.03, 'y', P.paint, 10); } else k.add(new THREE.SphereGeometry(0.137, 9, 5, 0, 6.3, 0, 1.75), 0x2a1d15, P.cloth, 0, 1.7, -0.015);
+  [[3, -0.25], [4, 0.25]].forEach(([l, x]) => { k.limb = l; k.bar([x, 1.42, 0], [x * 1.12, 1.14, 0], 0.1, W, P.tintCloth, true).bar([x * 1.12, 1.14, 0], [x * 1.08, 0.9, 0.08], 0.08, work ? W : 0xd9ab84, work ? P.tintCloth : P.skin, true).sph(0.05, work ? 0x3a3d42 : 0xd9ab84, x * 1.08, 0.86, 0.09, P.skin, 1, 6); });
+  return k.geo();
+}
+const WALK = `{ float L = floor(limb + 0.5); if (L > 0.5) { float sg = (L == 1.0 || L == 4.0) ? 1.0 : -1.0, leg = step(L, 2.5), py = leg > 0.5 ? 0.86 : 1.42; float an = sin(uTime * (5.0 + iv.y * 2.5) + iv.x) * sg * (leg > 0.5 ? 0.55 : 0.45) * iv.y; if (leg < 0.5) an -= (1.0 - iv.y) * (0.7 + 0.35 * sin(uTime * 2.2 + iv.x + L)) * iv.w; float c = cos(an), s = sin(an); vec3 q = transformed; q.y -= py; transformed = vec3(q.x, q.y * c - q.z * s + py, q.y * s + q.z * c); } }`;
 export function createPeople(engine, spots) {
   // spots: [{x,z,x2,z2,kind:'walk'|'work'}]
-  const body = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.34, 0.9, 3, 6), new THREE.MeshStandardMaterial({ roughness: 0.8 }), spots.length);
-  const head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.3, 8, 6), new THREE.MeshStandardMaterial({ roughness: 0.8 }), spots.length);
-  body.castShadow = head.castShadow = true;
-  const R = rng(5);
-  const shirt = [0x6fa3c7, 0xc86a5a, 0x7ea58a, 0xe9c46a, 0xb98fb3, 0x4d5560, 0xf0ede6];
-  spots.forEach((s, i) => {
-    body.setColorAt(i, new THREE.Color(s.kind === 'work' ? (R() < 0.5 ? 0xf2b705 : 0xe8742c) : shirt[Math.floor(R() * shirt.length)]));
-    head.setColorAt(i, new THREE.Color(s.kind === 'work' ? 0xf4f1ea : [0xe8c4a0, 0xc99a74, 0x9a6b4a][Math.floor(R() * 3)]));
-    s.ph = R() * 10; s.sp = 0.8 + R() * 0.8;
+  const R = rng(5), shirt = [0x6fa3c7, 0xb0483a, 0x5f8a6c, 0xd8b45a, 0x8f6b8c, 0x3a4350, 0xe8e4da], vest = [0xf2a005, 0xe8601c, 0x9fc22a], g = new THREE.Group(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(1.12, 1.12, 1.12);
+  const sets = ['work', 'walk'].map((kind) => {
+    const list = spots.filter((s) => (s.kind === 'work') === (kind === 'work')), geo = personGeometry(kind === 'work'), iv = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 4), 4); geo.setAttribute('iv', iv);
+    const patch = (sh) => { sh.uniforms.uTime = uTime; sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n${WALK}`).replace('#include <common>', `#include <common>\nattribute float limb; attribute vec4 iv;${sh.vertexShader.includes('uniform float uTime') ? '' : ' uniform float uTime;'}`); };
+    const mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); mt.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n${WALK}`).replace('#include <common>', '#include <common>\nattribute float limb; attribute vec4 iv;'); }; detail(mt, 'kit');
+    const mesh = new THREE.InstancedMesh(geo, mt, list.length); mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); mesh.customDepthMaterial.onBeforeCompile = patch; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
+    list.forEach((s, i) => { mesh.setColorAt(i, new THREE.Color(kind === 'work' ? vest[Math.floor(R() * 3)] : shirt[Math.floor(R() * shirt.length)])); s.ph = R() * 10; s.sp = 0.8 + R() * 0.8; s.dir = R() * 6.28; iv.setXYZW(i, s.ph, 0, R() < 0.5 ? 0.45 + R() * 0.4 : 1, kind === 'work' ? 1 : 0.15); });
+    g.add(mesh); return { list, mesh, iv };
   });
-  const m = new THREE.Matrix4();
   engine.onUpdate((dt, t) => {
-    spots.forEach((s, i) => {
-      let x = s.x, z = s.z, bob = 0;
-      if (s.x2 !== undefined) {
-        const L = Math.hypot(s.x2 - s.x, s.z2 - s.z) || 1;
-        const u = (Math.sin((t * s.sp * 1.4) / L * 3 + s.ph) + 1) / 2;
-        x = s.x + (s.x2 - s.x) * u; z = s.z + (s.z2 - s.z) * u;
-        bob = Math.abs(Math.sin(t * 6 + s.ph)) * 0.08;
-      } else bob = Math.abs(Math.sin(t * 1.5 + s.ph)) * 0.03;
-      const y = (s.y ?? H(x, z)) + bob;
-      m.makeTranslation(x, y + 0.95, z); body.setMatrixAt(i, m);
-      m.makeTranslation(x, y + 1.9, z); head.setMatrixAt(i, m);
-    });
-    body.instanceMatrix.needsUpdate = head.instanceMatrix.needsUpdate = true;
+    for (const { list, mesh, iv } of sets) {
+      list.forEach((s, i) => {
+        let x = s.x, z = s.z, w = 0;
+        if (s.x2 !== undefined) {
+          const dx = s.x2 - s.x, dz = s.z2 - s.z, L = Math.hypot(dx, dz) || 1, a = (t * s.sp * 1.4) / L * 3 + s.ph, u = (Math.sin(a) + 1) / 2, v = Math.cos(a); x += dx * u; z += dz * u; w = Math.min(1, Math.abs(v) * 1.8);
+          if (Math.abs(v) > 0.12) { const h = Math.atan2(dx * Math.sign(v), dz * Math.sign(v)); let d = h - s.dir; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; s.dir += d * Math.min(1, dt * 5); }
+        }
+        p.set(x, s.y ?? H(x, z), z); m.compose(p, q.setFromAxisAngle(up, s.dir), sc); mesh.setMatrixAt(i, m); iv.setY(i, w);
+      });
+      mesh.instanceMatrix.needsUpdate = true; iv.needsUpdate = true;
+    }
   });
-  const g = new THREE.Group(); g.add(body, head);
   return g;
 }
 
@@ -144,7 +144,7 @@ function treeParts() {
   const trunk = new THREE.CylinderGeometry(0.18, 0.26, 1.6, 6); trunk.translate(0, 0.8, 0);
   // copa: miolo escuro + tufos de folhas (planos recortados com a normal apontando para fora, para a luz ficar macia)
   const BL = [[0, 2.7, 0, 1.45], [0.75, 3.1, 0.35, 0.95], [-0.7, 3.2, -0.3, 1.0], [0.15, 3.95, 0.1, 1.05], [-0.25, 2.6, 0.85, 0.85], [0.3, 2.7, -0.85, 0.85]];
-  const core = mergeGeometries(BL.map(([x, y, z, r]) => { const g = new THREE.IcosahedronGeometry(r * 0.62, 1); g.translate(x, y, z); return g; }));
+  const core = mergeGeometries(BL.map(([x, y, z, r]) => { const g = new THREE.IcosahedronGeometry(r * 0.5, 1); g.translate(x, y, z); return g; }));
   const RL = rng(91), cards = [], C0 = new THREE.Vector3(0, 2.9, 0), eu = new THREE.Euler(), v = new THREE.Vector3();
   for (const [bx, by, bz, r] of BL) for (let k = 0, n = Math.round(r * 11); k < n; k++) {
     const th = Math.acos(1 - 2 * (k + 0.5) / n), ph = k * 2.39996 + RL(), g = new THREE.PlaneGeometry(1.15, 1.15), c = new THREE.Vector3(bx + Math.sin(th) * Math.cos(ph) * r * 0.86, by + Math.cos(th) * r * 0.82, bz + Math.sin(th) * Math.sin(ph) * r * 0.86);
@@ -155,7 +155,7 @@ function treeParts() {
   }
   const trunkM = new THREE.MeshStandardMaterial({ color: 0x5d4633, roughness: 1 });
   const leafM = detail(new THREE.MeshStandardMaterial({ map: leafTexture(), alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.78, vertexColors: true, envMapIntensity: 0.8 }), 'leaf');
-  parts = { trunk, core, cards: mergeGeometries(cards), trunkM, leafM, coreM: detail(new THREE.MeshStandardMaterial({ color: 0x3a5226, roughness: 1 }), 'leaf') };
+  parts = { trunk, core, cards: mergeGeometries(cards), trunkM, leafM, coreM: detail(new THREE.MeshStandardMaterial({ color: 0x2c4419, roughness: 1 }), 'leaf') };
   return parts;
 }
 // árvore avulsa (usada dentro dos cortes)

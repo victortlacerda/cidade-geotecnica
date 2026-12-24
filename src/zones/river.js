@@ -24,7 +24,7 @@ export function buildRiver(ctx) {
   { const h = new THREE.Path(), C = COFFER; h.moveTo(C.x0, C.z0); h.lineTo(C.x0, C.z1); h.lineTo(C.x1, C.z1); h.lineTo(C.x1, C.z0); h.lineTo(C.x0, C.z0); ws.holes.push(h); }
   const wgeo = new THREE.ShapeGeometry(ws); wgeo.rotateX(Math.PI / 2);   // (x, y) da forma → (x, z) do mundo
   waterM.roughness = 0.12; waterM.metalness = 0; waterM.envMapIntensity = 1.6; detail(waterM, 'water');
-  const water = new THREE.Mesh(wgeo, waterM); water.position.y = RIVER.water; water.receiveShadow = true; root.add(water);
+  const water = new THREE.Mesh(wgeo, waterM); water.position.y = RIVER.water; water.name = 'river-water'; water.receiveShadow = true; root.add(water);
   water.material.side = THREE.DoubleSide;
   // água vista nas paredes laterais do diorama (entre o leito e o nível d'água)
   for (const sx of [-1, 1]) {
@@ -37,10 +37,6 @@ export function buildRiver(ctx) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
     root.add(new THREE.Mesh(g, mat(0x3f86b8, { r: 0.3, extra: { side: THREE.DoubleSide } })));
   }
-  // brilho que corre na água
-  const glints = [];
-  for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(2.2 + (i % 3), 0.02, 0.18), new THREE.MeshBasicMaterial({ color: 0xe9f6ff, transparent: true, opacity: 0.55 })); root.add(m); glints.push(m); }
-  upd((dt, t) => glints.forEach((m, i) => { const u = ((t * 0.018 + i * 0.137) % 1); m.position.set(-W / 2 + 4 + u * (W - 8), RIVER.water + 0.03, RIVER.z0 + 3 + ((i * 5.3) % (wd - 6))); }));
 
   // traçado do túnel (passa por baixo do rio): faixa tracejada sobre a água, de margem a margem
   const dashes = [];

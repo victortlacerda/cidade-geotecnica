@@ -126,6 +126,7 @@ for (const [id, c] of Object.entries(CORTE)) {
 const SVG = {
   sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',
+  tune: '<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
   home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>',
   mark: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2a2200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/></svg>',
@@ -143,7 +144,7 @@ export function initUI({ engine, controls, dn, section, works }) {
         <button id="m-ex" aria-pressed="true">Explorar</button><button id="m-tour" aria-pressed="false">Tour guiado</button>
       </div>
       <div class="tools">
-        <button class="ico" id="b-gfx" aria-label="Qualidade gráfica" title="Qualidade gráfica">HD</button>
+        <button class="ico" id="b-gfx" aria-label="Qualidade gráfica" title="Ambiente"></button>
         <button class="ico" id="b-night" aria-label="Alternar dia e noite" title="Dia / noite">${SVG.moon}</button>
         <button class="ico" id="b-home" aria-label="Voltar à visão geral" title="Visão geral">${SVG.home}</button>
       </div>
@@ -335,9 +336,24 @@ export function initUI({ engine, controls, dn, section, works }) {
   }
   $('m-ex').onclick = () => setMode(false); $('m-tour').onclick = () => setMode(true);
   $('b-home').onclick = () => { if (tourOn) setMode(false); else clearSelection(); controls.home(); };
-  $('b-gfx').style.cssText = 'font:700 12px/1 inherit;font-family:inherit;letter-spacing:.02em';
-  engine.gfx.onChange((l) => { const b = $('b-gfx'); b.textContent = l === 'alta' ? 'HD' : 'SD'; b.title = `Qualidade gráfica: ${l}`; b.setAttribute('aria-label', `Qualidade gráfica: ${l}. Clique para trocar`); });
-  $('b-gfx').onclick = () => engine.gfx.set(engine.gfx.level === 'alta' ? 'leve' : 'alta');
+  // menu de ambiente: qualidade, chuva e som
+  $('b-gfx').textContent = ''; const pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'pop-amb'; pop.hidden = true;
+  pop.innerHTML = '<button data-k="gfx"><span>Qualidade gráfica</span><b></b></button><button data-k="rain"><span>Chuva</span><b></b></button><button data-k="sound"><span>Sons do canteiro</span><b></b></button>'; document.body.append(pop);
+  const popSync = () => { const v = { gfx: engine.gfx.level === 'alta' ? 'Alta' : 'Leve', rain: engine.weather.on ? 'Ligada' : 'Desligada', sound: engine.sound.on ? 'Ligados' : 'Desligados' }; pop.querySelectorAll('button').forEach((b) => { b.lastChild.textContent = v[b.dataset.k]; b.setAttribute('aria-pressed', String(b.dataset.k === 'gfx' ? engine.gfx.level === 'alta' : b.dataset.k === 'rain' ? engine.weather.on : engine.sound.on)); }); };
+  engine.gfx.onChange(popSync); $('b-gfx').innerHTML = SVG.tune; $('b-gfx').title = 'Ambiente: qualidade, chuva e som'; $('b-gfx').setAttribute('aria-label', 'Ambiente: qualidade, chuva e som'); $('b-gfx').setAttribute('aria-expanded', 'false');
+  const popShow = (v) => { pop.hidden = !v; $('b-gfx').setAttribute('aria-expanded', String(v)); if (v) { const q = $('b-gfx').getBoundingClientRect(); pop.style.top = `${q.bottom + 8}px`; pop.style.right = `${Math.max(12, innerWidth - q.right - 48)}px`; popSync(); } };
+  $('b-gfx').onclick = () => popShow(pop.hidden);
+  pop.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === 'gfx') engine.gfx.set(engine.gfx.level === 'alta' ? 'leve' : 'alta'); else if (b.dataset.k === 'rain') engine.weather.on = !engine.weather.on; else engine.sound.set(!engine.sound.on); popSync(); };
+  addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !$('b-gfx').contains(e.target)) popShow(false); }, true);
+  // tour: câmera gira devagar e o fundo desfoca, como numa filmagem; objetos de canteiro somem na zona que está em corte
+  const dress = []; engine.scene.traverse((o) => { if (o.name.startsWith('dress-')) dress.push(o); });
+  let tiltOn = true;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  engine.onUpdate((dt) => {
+    const far = !tourOn && !work && controls.cur.dist > 170; if (far !== tiltOn) { tiltOn = far; document.querySelectorAll('.tilt').forEach((e) => { e.style.display = far ? '' : 'none'; }); }
+    engine.gfx.dof = tourOn && !work ? 0.85 * Math.min(1, Math.max(0, (190 - controls.cur.dist) / 90)) : 0; engine.gfx.focus = controls.cur.dist; if (tourOn && !work && !calm) { controls.goal.yaw += dt * 0.035; }
+    const b = section.root.visible ? section.box : null; for (const o of dress) { const q = o.userData.rect; o.visible = !(b && (b.face === 'z0' ? q.x0 < b.x1 + 2 && q.x1 > b.x0 - 2 && q.z1 > b.z0 - 30 && q.z0 < b.z0 + 5 : q.x0 < b.x1 + 34 && q.x1 > b.x1 - 5 && q.z0 < b.z1 && q.z1 > b.z0)); }
+  });
   $('b-night').onclick = () => {
     const n = !dn.isNight(); dn.setNight(n);
     $('b-night').innerHTML = n ? SVG.sun : SVG.moon;

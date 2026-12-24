@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cached, P } from '../kit/kit.js';
 
 // ---------------------------------------------------------------------------
 // Kit compartilhado das obras de fundação (Zona B): peças com corte desenhado
@@ -54,16 +55,15 @@ export function capRect(parent, x, z0, z1, y0, y1, material) {
 
 // pessoa estilizada (capacete, colete)
 export function person(color = 0xe8742c, helmet = 0xf2b705) {
-  const g = new THREE.Group();
-  const legs = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.55, 0.24), mat(0x3a3e45)); legs.position.y = 0.28; g.add(legs);
+  const g = new THREE.Group(), legs = cached('p-legs', (k) => { for (const x of [-0.1, 0.1]) k.cyl(0.075, 0.62, 0x2f3b4d, x, 0.42, 0, 'y', P.cloth, 8, 0.095).box(0.11, 0.1, 0.26, 0x2a211a, x, 0.06, 0.04, P.rubber); k.cyl(0.17, 0.16, 0x2f3b4d, 0, 0.74, 0, 'y', P.cloth, 10); }); g.add(legs);
   const upper = new THREE.Group(); upper.position.y = 0.55; g.add(upper);
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.7, 10), mat(color)); body.position.y = 0.38; upper.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), mat(0xe6bf9b)); head.position.y = 0.88; upper.add(head);
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(helmet)); cap.position.y = 0.92; upper.add(cap);
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.12), mat(color)); arm.position.set(0.3, 0.45, 0); upper.add(arm);
-  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  g.scale.setScalar(1.15);
-  return { group: g, upper, arm };
+  upper.add(cached(`p-up${color}-${helmet}`, (k) => {
+    const t = new THREE.CylinderGeometry(0.2, 0.165, 0.46, 12); t.scale(1, 1, 0.72); k.add(t, color, P.cloth, 0, 0.42, 0); k.sph(0.2, color, 0, 0.64, 0, P.cloth, 0.45); for (const y of [0.33, 0.45]) { const r = new THREE.CylinderGeometry(0.197, 0.192, 0.045, 12); r.scale(1, 1, 0.74); k.add(r, 0xe9f0d2, [0, 0.25, 0.3, 0.2], 0, y, 0); }
+    k.cyl(0.055, 0.1, 0xd9ab84, 0, 0.74, 0, 'y', P.skin, 8).sph(0.115, 0xd9ab84, 0, 0.87, 0.01, P.skin, 1.12); const h = new THREE.SphereGeometry(0.142, 14, 6, 0, 6.3, 0, 1.6); k.add(h, helmet, P.paint, 0, 0.9, 0); k.cyl(0.16, 0.02, helmet, 0, 0.9, 0.03, 'y', P.paint, 14).box(0.03, 0.03, 0.22, helmet, 0, 1.035, 0);
+    k.bar([-0.2, 0.63, 0], [-0.27, 0.38, 0.03], 0.1, color, P.cloth, true).bar([-0.27, 0.38, 0.03], [-0.24, 0.2, 0.16], 0.085, color, P.cloth, true).sph(0.05, 0x3a3d42, -0.24, 0.17, 0.18, P.cloth);
+  }));
+  const arm = cached(`p-arm${color}`, (k) => k.bar([-0.03, 0.18, 0], [0.03, -0.07, 0.03], 0.1, color, P.cloth, true).bar([0.03, -0.07, 0.03], [0.01, -0.26, 0.15], 0.085, color, P.cloth, true).sph(0.05, 0x3a3d42, 0.01, -0.29, 0.17, P.cloth)); arm.position.set(0.23, 0.45, 0); upper.add(arm);
+  g.scale.setScalar(1.15); return { group: g, upper, arm };
 }
 
 // compactador de placa vibratória

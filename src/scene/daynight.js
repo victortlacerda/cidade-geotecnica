@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { WORLD } from '../config.js';
-import { createSky } from './realism.js';
+import { createSky, uGlow } from './realism.js';
 
 const K = {
   day: { sky: 0xdde8ee, hemiSky: 0xcfe6ff, hemiGround: 0xd9cbb4, hemiI: 0.22, sun: 0xffecd0, sunI: 4.3, az: 48, el: 46, exp: 0.92, glow: 0 },
@@ -49,11 +49,11 @@ export function createDayNight(engine) {
   const sky = createSky(engine);
 
   const state = { phase: 0, target: 0, glow: 0, listeners: [] };
-  const hemiCol = new THREE.Color(), hemiGnd = new THREE.Color(), WARM = new THREE.Color(0xffe6c4); let hemiBase = 0;
+  const hemiCol = new THREE.Color(), hemiGnd = new THREE.Color(), WARM = new THREE.Color(0xffe6c4); let hemiBase = 0, lastSun = 0;
   function apply(p) {
     const k = p < 0.5 ? mix(K.day, K.dusk, p / 0.5) : mix(K.dusk, K.night, (p - 0.5) / 0.5);
     hemiCol.copy(k.hemiSky); hemiGnd.copy(k.hemiGround); hemiBase = k.hemiI; hemi.color.copy(hemiCol); hemi.groundColor.copy(hemiGnd); hemi.intensity = hemiBase;
-    sun.color.copy(k.sun); sun.intensity = k.sunI;
+    sun.color.copy(k.sun); sun.intensity = lastSun = k.sunI;
     const a = p < 0.5 ? dir(K.day.az, K.day.el).lerp(dir(K.dusk.az, K.dusk.el), p / 0.5)
       : dir(K.dusk.az, K.dusk.el).lerp(dir(K.night.az, K.night.el), (p - 0.5) / 0.5);
     a.normalize();
@@ -63,10 +63,12 @@ export function createDayNight(engine) {
     for (const l of state.listeners) l(k.glow, p);
   }
   apply(0);
+  let rainK = 0, sunBase = 0; engine.rainLight = (k) => { rainK = k; sky.setRain(k); };
   let section = null, work = 0;   // 'luz de obra': com o corte aberto à noite, a luz geral sobe para as camadas ficarem legíveis
   engine.onUpdate((dt) => {
     fitShadow();
-    work += ((section?.root.visible ? state.glow : 0) - work) * Math.min(1, dt * 3); hemi.intensity = hemiBase + work * 2.6; hemi.color.copy(hemiCol).lerp(WARM, work * 0.8); hemi.groundColor.copy(hemiGnd).lerp(WARM, work * 0.5);
+    sunBase = lastSun; sun.intensity = sunBase * (1 - rainK * 0.82); sun.shadow.intensity = 1 - rainK * 0.55; uGlow.value = Math.max(state.glow, rainK * 0.25);
+    work += ((section?.root.visible ? state.glow : 0) - work) * Math.min(1, dt * 3); hemi.intensity = hemiBase + work * 2.6 + rainK * 0.5 * (1 - state.glow); hemi.color.copy(hemiCol).lerp(WARM, work * 0.8); hemi.groundColor.copy(hemiGnd).lerp(WARM, work * 0.5);
     const diff = state.target - state.phase;
     if (Math.abs(diff) > 0.0005) {
       state.phase += Math.sign(diff) * Math.min(Math.abs(diff), dt / 3.2);

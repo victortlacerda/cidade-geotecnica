@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { dozer } from '../kit/machines.js';
 import { makeTree } from '../life/life.js';
 import * as M from '../kit/machines.js';
 import { terrainHoles } from '../scene/terrain.js';
@@ -42,15 +43,7 @@ const bar2 = (z0, y0, z1, y1, th, m, ro = 7) => {
   const a = new THREE.Vector3(X1E - 0.045, y0, z0), b = new THREE.Vector3(X1E - 0.045, y1, z1);
   const o = new THREE.Mesh(new THREE.BoxGeometry(0.02, th, 1), m); o.position.copy(a).add(b).multiplyScalar(0.5); o.scale.z = a.distanceTo(b); o.lookAt(b); o.renderOrder = ro; return o;
 };
-export function makeDozer() {
-  const g = new THREE.Group();
-  const Y = mat(0xe8b300, { r: 0.6 }), D = mat(0x2f3237, { r: 0.6 }), G = mat(0x9ec3da, { r: 0.3 });
-  const add = (sx, sy, sz, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
-  for (const z of [-1.1, 1.1]) add(4.0, 1.0, 0.9, D, 0, 0.5, z);
-  add(3.2, 1.0, 2.0, Y, -0.2, 1.4, 0); add(1.3, 1.1, 1.6, G, -0.8, 2.5, 0); add(0.35, 1.3, 3.8, D, 2.5, 0.8, 0);
-  for (const z of [-1.2, 1.2]) add(1.3, 0.2, 0.2, D, 1.8, 0.8, z);
-  g.scale.setScalar(0.9); return g;
-}
+export const makeDozer = dozer;
 
 export function createE4(engine, section) {
   const root = new THREE.Group(); root.visible = false;

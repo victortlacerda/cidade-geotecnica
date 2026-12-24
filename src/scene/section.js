@@ -49,7 +49,7 @@ export function createSection(engine) {
   }
 
   return {
-    root, planes, faceMat,
+    root, planes, faceMat, get box() { return current; },
     // Aplica o recorte a todos os materiais existentes (chamar depois de montar a cidade)
     apply(scene) {
       const seen = new Set();

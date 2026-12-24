@@ -1,5 +1,6 @@
 import { H } from '../scene/terrain.js';
 
+export const TRACKS = [];
 export function follower(obj, pts, speed, { loop = true, yOff = 0.05, hFn = H } = {}) {
   const P = pts.map((p) => (p.length === 3 ? p : [p[0], null, p[1]]));
   const n = P.length, segs = [];
@@ -10,6 +11,7 @@ export function follower(obj, pts, speed, { loop = true, yOff = 0.05, hFn = H } 
     const l = Math.hypot(b[0] - a[0], b[2] - a[2]);
     segs.push({ a, b, l, s0: total }); total += l;
   }
+  if (hFn === H && P.every((p) => p[1] === null)) { const L = P.map((p) => [p[0], p[2]]); if (loop) L.push(L[0]); TRACKS.push({ pts: L, w: 2.6 }); }
   let s = Math.random() * total, dir = 1;
   const yAt = (p, x, z) => (p[1] === null ? hFn(x, z) : p[1]);
   let hdg = null;

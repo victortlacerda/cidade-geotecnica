@@ -4,6 +4,8 @@ import { buildRiver } from './river.js';
 import { H } from '../scene/terrain.js';
 import { createBuildings } from '../kit/buildings.js';
 import { buildZones } from './vignettes.js';
+import { buildDressing, buildBanks, buildTracks, mergeStatic } from '../kit/dressing.js';
+import { TRACKS } from '../kit/paths.js';
 import { createTraffic, createPeople, createTrees } from '../life/life.js';
 
 export function buildCity(engine, dn) {
@@ -11,8 +13,9 @@ export function buildCity(engine, dn) {
   const bld = createBuildings(engine);
   const people = [], keep = [];
   const R = rng(99);
+  const updaters = [];
   const ctx = {
-    add: (o) => root.add(o), upd: (f) => engine.onUpdate(f), bld, people, keep,
+    add: (o) => root.add(o), upd: (f) => { updaters.push(f); engine.onUpdate(f); }, bld, people, keep,
   };
   buildZones(ctx);
   buildRiver(ctx);
@@ -58,12 +61,16 @@ export function buildCity(engine, dn) {
   hill(60, 106, -150, -98, 26, -0.5, (x, z) => (Math.abs(x - 81) > 7 || z < -104) && !(x < 82 && z > -124));
   for (let x = -108; x <= 108; x += 7) { if (Math.abs(x - 81) > 8 && Math.abs(x + 86) > 6) { pushT(x + R() * 2, RIVER.z1 + 2.6 + R()); pushT(x + R() * 2, RIVER.z0 - 2.6 - R()); } }
   void flat;
-  const trees = createTrees(T.filter(([x, z]) => {
+  const TF = T.filter(([x, z]) => {
     // evita estradas, fosso e o miolo das obras mais ocupadas
     if (x > 69 && x < 95 && z > -42 && z < -19) return false;
     return true;
-  }));
-  root.add(trees);
+  });
+  root.add(createTrees(TF));
+  const dress = buildDressing(root, TRACKS, TF);
+  buildBanks(root); buildTracks(root, TRACKS);
+  root.userData.merge = mergeStatic(root, updaters);
+  root.userData.dress = dress;
 
   // pessoas: pedestres no meio-fio + trabalhadores das vinhetas
   const walkers = [];

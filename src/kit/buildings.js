@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { COL } from '../config.js';
+import { Kit, P, kitMesh } from './kit.js';
 
 // fachada: cor, luz das janelas, rugosidade/metal (vidro reflete) e relevo (caixilho e peitoril)
 function facadeTextures() {
@@ -64,7 +65,7 @@ export function createBuildings(engine) {
   const facadeMat = new THREE.MeshStandardMaterial({ map: tex.map, emissiveMap: tex.emi, emissive: 0xffffff, emissiveIntensity: 0, roughness: 1, metalness: 1, roughnessMap: tex.rm, metalnessMap: tex.rm, bumpMap: tex.bump, bumpScale: 2.2, envMapIntensity: 1.3, vertexColors: true });
   facadeMat.userData.plain = true;
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, vertexColors: true });
-  const wallGeos = [], roofGeos = [];
+  const wallGeos = [], roofGeos = [], K = new Kit();
   const tints = [0xf0e9dc, 0xd9c3a4, 0xc9cdd0, 0xc98f6e, 0xefe6d2, 0xb9b3a8, 0xdcd3c2];
   let k = 0;
   return {
@@ -73,6 +74,14 @@ export function createBuildings(engine) {
       const tint = tints[k++ % tints.length];
       wallGeos.push(facadeBox(w, h, d, x, y, z, tint));
       roofGeos.push(roofSlab(w, d, y + h, x, z, 0xb5afa4));
+      // platibanda, sacadas, térreo comercial, caixa d'água, antena e condensadoras
+      const top = y + h + 0.35, n = k, W = 0xd9d5cb, cx = (i, L) => -L / 2 + 3.4 * (i + 0.5);
+      for (const s of [-1, 1]) { K.box(w + 0.5, 0.6, 0.18, W, x, top + 0.3, z + s * (d / 2 + 0.16), P.conc).box(0.18, 0.6, d + 0.5, W, x + s * (w / 2 + 0.16), top + 0.3, z, P.conc); }
+      const fl = Math.floor(h / 3.1), rail = n % 2 ? 0x2a3942 : 0x3a3d42;
+      for (let f = 1; f < fl; f++) for (let i = 0; i < Math.floor(w / 3.4); i++) if ((i + n) % 2 === 0 || n % 3 === 0) { const bx = x + cx(i, w), by = y + f * 3.1, bz = z + d / 2; K.box(2.7, 0.14, 1.15, W, bx, by + 0.02, bz + 0.57, P.conc).box(2.7, 0.85, 0.05, rail, bx, by + 0.52, bz + 1.12, n % 2 ? P.glass : P.steel).box(2.76, 0.07, 0.09, 0x8a8f96, bx, by + 0.98, bz + 1.12, P.steel); for (const s of [-1, 1]) K.box(0.05, 0.85, 1.1, rail, bx + s * 1.34, by + 0.52, bz + 0.57, n % 2 ? P.glass : P.steel); if ((i + f + n) % 3 === 0) K.cyl(0.16, 0.3, 0xa9543a, bx - 0.9, by + 0.24, bz + 0.85, 'y', P.conc, 8).sph(0.28, 0x4d6b2c, bx - 0.9, by + 0.56, bz + 0.85, P.cloth, 1, 7); }
+      if (h > 7.5) { const aw = [0xb0483a, 0x2f6f5a, 0x2f5f8f, 0xc98a2b][n % 4]; K.box(w - 0.5, 2.3, 0.1, 0x16222a, x, y + 1.2, z + d / 2 + 0.04, P.glass).box(w - 0.4, 0.5, 0.16, aw, x, y + 2.62, z + d / 2 + 0.08).box(w - 0.4, 0.07, 1.2, aw, x, y + 2.3, z + d / 2 + 0.6, P.paint, 0.28); for (let i = 0; i <= Math.floor(w / 1.7); i++) K.box(0.1, 2.35, 0.14, 0xb9b5ab, x - w / 2 + 0.3 + i * 1.7, y + 1.2, z + d / 2 + 0.06, P.steel); }
+      K.cyl(0.62, 1.15, n % 2 ? 0x3f7fae : 0xa9a59b, x - w * 0.24, top + 0.95, z + d * 0.18, 'y', P.paint, 16, 0.52).cyl(0.56, 0.12, 0x6f8ea3, x - w * 0.24, top + 1.56, z + d * 0.18, 'y', P.paint, 16).box(1.4, 0.38, 1.4, W, x - w * 0.24, top + 0.19, z + d * 0.18, P.conc);
+      const ax = x + w * 0.3, az = z + d * 0.28; K.cyl(0.035, 2.4, 0x9aa0a6, ax, top + 1.2, az, 'y', P.steel, 5); for (let i = 0; i < 4; i++) K.box(0.9 - i * 0.14, 0.03, 0.03, 0x9aa0a6, ax, top + 1.6 + i * 0.22, az, P.steel); for (let i = 0; i < 2; i++) K.box(0.8, 0.6, 0.4, 0xd5d3cc, x - w * 0.1 + i, top + 0.32, z - d * 0.28).cyl(0.22, 0.05, 0x3a3d42, x - w * 0.1 + i, top + 0.32, z - d * 0.28 + 0.21, 'z', P.dark, 12);
       if (h > 9) roofGeos.push(roofSlab(w * 0.35, d * 0.35, y + h + 0.35, x + w * 0.15, z - d * 0.1, 0xa39d92));
     },
     // casa com telhado de duas águas
@@ -106,6 +115,7 @@ export function createBuildings(engine) {
         w.castShadow = w.receiveShadow = true; group.add(w);
         const r = new THREE.Mesh(mergeGeometries(roofGeos.map((g) => g.index ? g.toNonIndexed() : g)), roofMat);
         r.castShadow = r.receiveShadow = true; group.add(r);
+        if (K.g.length) group.add(kitMesh(K.geo()));
       }
       return group;
     },
