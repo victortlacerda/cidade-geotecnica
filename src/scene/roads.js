@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ROADS, ROADS_REMOTE, LOTS, AVENUE_W, COL, ROAD_GAPS } from '../config.js';
 import { withHoles } from './terrain.js';
+import { detail } from './realism.js';
 
 // partes de um intervalo [a, b] fora dos trechos removidos de uma rua
 function pieces(along, at, a, b, R) {
@@ -40,6 +41,8 @@ export function createRoads(engine) {
       const w = wFor(z, zs);
       for (const [p, q] of pieces('x', z, xMin, xMax, R)) asphalt.push(boxGeo(q - p, 0.12, w, (p + q) / 2, 0.065, z));
       for (let x = xMin + 3; x < xMax - 2; x += 6) if (!inGap('x', z, x, R)) marks.push(boxGeo(3, 0.02, 0.25, x, 0.14, z));
+      const offx = (w / 2) + 0.6;
+      for (let x = xMin + 12, i = 0; x <= xMax - 12; x += 13, i++) if (!xs.some((xx) => Math.abs(x - xx) < 10) && !inGap('x', z, x, R)) lampPts.push([x, z + (i % 2 ? offx : -offx)]);
     }
   }
   // meio-fio ao redor de cada quadra
@@ -49,7 +52,7 @@ export function createRoads(engine) {
     curbs.push(boxGeo(t, 0.28, d, r.x1, 0.14, cz)); curbs.push(boxGeo(t, 0.28, d, r.x0, 0.14, cz));
   }
   // as ruas respeitam os furos do terreno (obras de vias abertas na avenida)
-  const a = new THREE.Mesh(mergeGeometries(asphalt), withHoles(new THREE.MeshStandardMaterial({ color: COL.road, roughness: 0.95 }), 'road-a'));
+  const a = new THREE.Mesh(mergeGeometries(asphalt), detail(withHoles(new THREE.MeshStandardMaterial({ color: COL.road, roughness: 0.92 }), 'road-a'), 'asphalt'));
   const m = new THREE.Mesh(mergeGeometries(marks), withHoles(new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.9 }), 'road-m'));
   const c = new THREE.Mesh(mergeGeometries(curbs), withHoles(new THREE.MeshStandardMaterial({ color: COL.walk, roughness: 0.95 }), 'road-c'));
   for (const o of [a, m, c]) { o.receiveShadow = true; group.add(o); }
@@ -65,5 +68,11 @@ export function createRoads(engine) {
   });
   post.castShadow = true;
   group.add(post, bulb);
-  return { group, bulbMat };
+  // poça de luz sob cada poste (só aparece à noite)
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; { const c = cv.getContext('2d'), gr = c.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,205,130,1)'); gr.addColorStop(0.35, 'rgba(255,180,95,.42)'); gr.addColorStop(1, 'rgba(255,160,70,0)'); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); }
+  const poolG = new THREE.PlaneGeometry(13, 13); poolG.rotateX(-Math.PI / 2);
+  const poolMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const pool = new THREE.InstancedMesh(poolG, poolMat, lampPts.length); lampPts.forEach(([x, z], i) => { mtx.makeTranslation(x, 0.32, z); pool.setMatrixAt(i, mtx); });
+  pool.renderOrder = 3; pool.visible = false; group.add(pool);
+  return { group, bulbMat, poolMat, pool };
 }

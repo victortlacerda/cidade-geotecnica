@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { detail } from '../scene/realism.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ROADS, ROADS_REMOTE, LOOP_MERGE, rng } from '../config.js';
 import { H } from '../scene/terrain.js';
@@ -126,23 +127,54 @@ export function createPeople(engine, spots) {
 }
 
 // ---------- árvores ----------
+// tufo de folhas desenhado em canvas
+function leafTexture() {
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), R = rng(17);
+  for (let i = 0; i < 230; i++) {
+    const a = R() * 6.283, d = Math.sqrt(R()) * 100, t = i / 230, l = 17 + t * 21 + R() * 9; x.save(); x.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); x.rotate(R() * 6.283);
+    x.fillStyle = `hsl(${82 + R() * 26}, ${38 + R() * 18}%, ${l}%)`; x.beginPath(); x.ellipse(0, 0, 13 + R() * 8, 5 + R() * 3.5, 0, 0, 6.3); x.fill();
+    x.strokeStyle = `hsla(75, 45%, ${l + 12}%, .5)`; x.lineWidth = 1; x.beginPath(); x.moveTo(-12, 0); x.lineTo(12, 0); x.stroke(); x.restore();
+  }
+  const im = x.getImageData(0, 0, S, S); for (let i = 0; i < im.data.length; i += 4) if (im.data[i + 3] < 8) { im.data[i] = 46; im.data[i + 1] = 66; im.data[i + 2] = 24; } x.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+let parts = null;
+function treeParts() {
+  if (parts) return parts;
+  const trunk = new THREE.CylinderGeometry(0.18, 0.26, 1.6, 6); trunk.translate(0, 0.8, 0);
+  // copa: miolo escuro + tufos de folhas (planos recortados com a normal apontando para fora, para a luz ficar macia)
+  const BL = [[0, 2.7, 0, 1.45], [0.75, 3.1, 0.35, 0.95], [-0.7, 3.2, -0.3, 1.0], [0.15, 3.95, 0.1, 1.05], [-0.25, 2.6, 0.85, 0.85], [0.3, 2.7, -0.85, 0.85]];
+  const core = mergeGeometries(BL.map(([x, y, z, r]) => { const g = new THREE.IcosahedronGeometry(r * 0.62, 1); g.translate(x, y, z); return g; }));
+  const RL = rng(91), cards = [], C0 = new THREE.Vector3(0, 2.9, 0), eu = new THREE.Euler(), v = new THREE.Vector3();
+  for (const [bx, by, bz, r] of BL) for (let k = 0, n = Math.round(r * 11); k < n; k++) {
+    const th = Math.acos(1 - 2 * (k + 0.5) / n), ph = k * 2.39996 + RL(), g = new THREE.PlaneGeometry(1.15, 1.15), c = new THREE.Vector3(bx + Math.sin(th) * Math.cos(ph) * r * 0.86, by + Math.cos(th) * r * 0.82, bz + Math.sin(th) * Math.sin(ph) * r * 0.86);
+    g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(eu.set(RL() * 6.28, RL() * 6.28, RL() * 6.28))); g.translate(c.x, c.y, c.z);
+    const no = g.attributes.normal, po = g.attributes.position, cl = new Float32Array(12);
+    for (let i = 0; i < 4; i++) { v.fromBufferAttribute(po, i).sub(C0); const d = Math.min(1, v.length() / 2.1), sh = (0.42 + 0.58 * d) * (0.72 + 0.28 * Math.min(1, Math.max(0, (v.y + 1.4) / 2.6))); cl.set([sh, sh, sh], i * 3); v.y += 0.35; v.normalize(); no.setXYZ(i, v.x, v.y, v.z); }
+    g.setAttribute('color', new THREE.BufferAttribute(cl, 3)); cards.push(g);
+  }
+  const trunkM = new THREE.MeshStandardMaterial({ color: 0x5d4633, roughness: 1 });
+  const leafM = detail(new THREE.MeshStandardMaterial({ map: leafTexture(), alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.78, vertexColors: true, envMapIntensity: 0.8 }), 'leaf');
+  parts = { trunk, core, cards: mergeGeometries(cards), trunkM, leafM, coreM: detail(new THREE.MeshStandardMaterial({ color: 0x3a5226, roughness: 1 }), 'leaf') };
+  return parts;
+}
+// árvore avulsa (usada dentro dos cortes)
+export function makeTree(s = 1) {
+  const P = treeParts(), g = new THREE.Group(); for (const [ge, m] of [[P.trunk, P.trunkM], [P.core, P.coreM], [P.cards, P.leafM]]) { const o = new THREE.Mesh(ge, m); o.castShadow = o.receiveShadow = true; g.add(o); } g.scale.setScalar(s); return g;
+}
 export function createTrees(positions0, seed = 3) {
   const R = rng(seed);
   const positions = positions0.filter(([x, z]) => !(x > -47.5 && x < -5 && z > -59 && z < -5) && !(x > 2 && x < 51 && z > -59 && z < -5));   // morro da zona F: as obras de terra refazem o perfil do terreno
-  const trunk = new THREE.CylinderGeometry(0.18, 0.26, 1.6, 6); trunk.translate(0, 0.8, 0);
-  const crown = new THREE.IcosahedronGeometry(1.5, 0); crown.translate(0, 2.7, 0);
-  const crown2 = new THREE.IcosahedronGeometry(1.05, 0); crown2.translate(0.2, 3.9, 0.1);
-  const tg = new THREE.InstancedMesh(trunk, new THREE.MeshStandardMaterial({ color: 0x8a6a4f, roughness: 1 }), positions.length);
-  const cg = new THREE.InstancedMesh(mergeGeometries([crown, crown2]), new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), positions.length);
+  const P = treeParts(), n = positions.length, tg = new THREE.InstancedMesh(P.trunk, P.trunkM, n), cg = new THREE.InstancedMesh(P.cards, P.leafM, n), kg = new THREE.InstancedMesh(P.core, P.coreM, n);
   tg.castShadow = cg.castShadow = true; cg.receiveShadow = true;
-  const greens = [0x7fb77e, 0x8cc08a, 0x6fae79, 0x9bc98f, 0x78a97a];
+  const greens = [0xffffff, 0xe6f0c8, 0xd2e6c4, 0xfff2c0, 0xc8dcc0];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3();
   positions.forEach(([x, z], i) => {
     const s = 0.75 + R() * 0.6;
     p.set(x, H(x, z) - 0.05, z); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6.28); sc.set(s, s * (0.9 + R() * 0.3), s);
-    m.compose(p, q, sc); tg.setMatrixAt(i, m); cg.setMatrixAt(i, m);
+    m.compose(p, q, sc); tg.setMatrixAt(i, m); cg.setMatrixAt(i, m); kg.setMatrixAt(i, m);
     cg.setColorAt(i, new THREE.Color(greens[Math.floor(R() * greens.length)]));
   });
-  const g = new THREE.Group(); g.add(tg, cg);
+  const g = new THREE.Group(); g.add(tg, cg, kg);
   return g;
 }

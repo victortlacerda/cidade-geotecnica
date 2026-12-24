@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { strataWallGeometry } from './terrain.js';
 import { WORLD } from '../config.js';
+import { detail } from './realism.js';
 
 // Vista em corte: abre um "entalhe" retangular no terreno (planos de recorte aplicados
 // a todos os materiais da cidade) e fecha as bordas com paredes de camadas de solo.
@@ -37,6 +38,7 @@ export function createSection(engine) {
   };
   const wallMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide });
 
+  detail(faceMat, 'strata'); detail(wallMat, 'strata');
   let current = null, surf = null, faceMesh = null;
 
   function sample(ax, az, bx, bz, step = 1) {

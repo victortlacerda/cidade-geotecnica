@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { detail } from './realism.js';
 import { WORLD, STRATA, COL, REMOTE_DZ, RIVER, TUNNEL } from '../config.js';
 
 export const sstep = (a, b, x) => {
@@ -188,7 +189,7 @@ export function createTerrain() {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const top = new THREE.Mesh(g, withHoles(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), 'terrain-holes'));
+  const top = new THREE.Mesh(g, detail(withHoles(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), 'terrain-holes'), 'terrain'));
   top.customDepthMaterial = withHoles(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'terrain-holes-depth');
   top.receiveShadow = true; top.castShadow = true;
   group.add(top);
@@ -200,7 +201,7 @@ export function createTerrain() {
     { pts: (t) => [-W / 2, WORLD.z0 + t], n: D }, // esquerda, z crescente
     { pts: (t) => [W / 2, WORLD.z1 - t], n: D }, // direita, z decrescente
   ];
-  const wpos = [], wcol = [], widx = [];
+  const wpos = [], wcol = [], widx = [], wlay = [];
   let vi = 0;
   const layerCols = [0, 1, 2, 3, 4, 5, 6, 7];
   for (const e of edges) {
@@ -216,7 +217,7 @@ export function createTerrain() {
           [xa, colsA[L], za], [xa, colsA[L + 1], za],
           [xb, colsB[L], zb], [xb, colsB[L + 1], zb],
         ];
-        for (const p of q) { wpos.push(p[0], p[1], p[2]); wcol.push(cc.r, cc.g, cc.b); }
+        for (const p of q) { wpos.push(p[0], p[1], p[2]); wcol.push(cc.r, cc.g, cc.b); wlay.push(layerCols[L]); }
         widx.push(vi, vi + 1, vi + 2, vi + 1, vi + 3, vi + 2);
         vi += 4;
       }
@@ -225,9 +226,10 @@ export function createTerrain() {
   const wg = new THREE.BufferGeometry();
   wg.setAttribute('position', new THREE.Float32BufferAttribute(wpos, 3));
   wg.setAttribute('color', new THREE.Float32BufferAttribute(wcol, 3));
+  wg.setAttribute('layer', new THREE.Float32BufferAttribute(wlay, 1));
   wg.setIndex(widx);
   wg.computeVertexNormals();
-  const walls = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+  const walls = new THREE.Mesh(wg, detail(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), 'strata'));
   walls.receiveShadow = true; walls.castShadow = false;
   group.add(walls);
 
@@ -249,7 +251,7 @@ export function createTerrain() {
 // Parede de corte (camadas do solo) ao longo de uma polilinha de pontos [x,z].
 // Usada pela vista em corte para fechar o "entalhe" aberto no terreno.
 export function strataWallGeometry(pts, hFn = H) {
-  const wpos = [], wcol = [], widx = [];
+  const wpos = [], wcol = [], widx = [], wlay = [];
   let vi = 0;
   // maciço da colina (Zona A): solo superficial, solo residual e rocha alterada
   const HILLC = [new THREE.Color(0x9c7b56), new THREE.Color(0xcfa874), new THREE.Color(0xb3a898), new THREE.Color(0x7d838a)];
@@ -276,7 +278,7 @@ export function strataWallGeometry(pts, hFn = H) {
       if (A0.hill && B0.hill && L > 3) continue;
       const cc = colorFor(A0, B0, L);
       const q = [[xa, A[L], za], [xa, A[L + 1], za], [xb, Bq[L], zb], [xb, Bq[L + 1], zb]];
-      for (const p of q) { wpos.push(p[0], p[1], p[2]); wcol.push(cc.r, cc.g, cc.b); }
+      for (const p of q) { wpos.push(p[0], p[1], p[2]); wcol.push(cc.r, cc.g, cc.b); wlay.push(A0.hill && B0.hill ? [0, 1, 6, 7][Math.min(L, 3)] : L); }
       widx.push(vi, vi + 1, vi + 2, vi + 1, vi + 3, vi + 2);
       vi += 4;
     }
@@ -284,6 +286,7 @@ export function strataWallGeometry(pts, hFn = H) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(wpos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(wcol, 3));
+  g.setAttribute('layer', new THREE.Float32BufferAttribute(wlay, 1));
   g.setIndex(widx);
   g.computeVertexNormals();
   return g;

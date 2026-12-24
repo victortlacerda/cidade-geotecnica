@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { makeTree } from '../life/life.js';
 import * as M from '../kit/machines.js';
 import { terrainHoles } from '../scene/terrain.js';
 import { E_XF, xfPt } from '../config.js';
@@ -74,8 +75,7 @@ export function createE4(engine, section) {
   // --- árvores
   const trees = [12, 14, 16, 18, 20, 22, 28, 30, 31.5, 34, 38, 40, 43, 45].map((z, i) => {
     const x = X1E + 4 + ((i * 7) % 13) * 2.7 + (i % 3) * 0.6, gr = new THREE.Group();
-    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 1.3, 6), mat(0x6a4a2c)); tr.position.y = 0.65; gr.add(tr);
-    const fo = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0 + (i % 3) * 0.12, 0), mat(0x3f8a45, { r: 1 })); fo.position.y = 2.0; fo.castShadow = true; gr.add(fo);
+    gr.add(makeTree(0.72 * (1 + (i % 3) * 0.12)));
     gr.position.set(x, nat(z), z); root.add(gr); return { gr, z, gone: z > 22 ? 20 + ((i * 3) % 9) : null };
   });
   // --- estacas

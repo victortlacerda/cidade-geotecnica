@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { WORLD, RIVER, BRIDGE, COL, ROADS_REMOTE, COFFER, PIERS } from '../config.js';
 import { H, EXIT } from '../scene/terrain.js';
 import { follower } from '../kit/paths.js';
+import { detail } from '../scene/realism.js';
 import * as M from '../kit/machines.js';
 
 // ---------------------------------------------------------------------------
@@ -22,6 +23,7 @@ export function buildRiver(ctx) {
   const ws = new THREE.Shape(); ws.moveTo(-W / 2, RIVER.z0); ws.lineTo(W / 2, RIVER.z0); ws.lineTo(W / 2, RIVER.z1); ws.lineTo(-W / 2, RIVER.z1); ws.lineTo(-W / 2, RIVER.z0);
   { const h = new THREE.Path(), C = COFFER; h.moveTo(C.x0, C.z0); h.lineTo(C.x0, C.z1); h.lineTo(C.x1, C.z1); h.lineTo(C.x1, C.z0); h.lineTo(C.x0, C.z0); ws.holes.push(h); }
   const wgeo = new THREE.ShapeGeometry(ws); wgeo.rotateX(Math.PI / 2);   // (x, y) da forma → (x, z) do mundo
+  waterM.roughness = 0.12; waterM.metalness = 0; waterM.envMapIntensity = 1.6; detail(waterM, 'water');
   const water = new THREE.Mesh(wgeo, waterM); water.position.y = RIVER.water; water.receiveShadow = true; root.add(water);
   water.material.side = THREE.DoubleSide;
   // água vista nas paredes laterais do diorama (entre o leito e o nível d'água)

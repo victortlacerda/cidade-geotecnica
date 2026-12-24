@@ -1,6 +1,6 @@
 # 🏗️ Cidade Geotécnica 3D — Roadmap e Planejamento
 
-> Nome provisório. Versão 3.18 · 08/11/2026
+> Nome provisório. Versão 4.0 (prévia, ramo graficos-realistas) · 23/12/2026
 > Status: **Fase 1b em andamento**, com 52 obras animadas em corte: Zona A (A1, A2, A5), B (B1 a B6), C (C1, C2, C3, C4, C6, C7, C13, C14), D (D1 a D8, D10, D11, D14), E (E1, E2, E4, E5, E6), F (F1 a F5), **G (G1 a G12)** e H (H1, H4). Falta você confirmar as sequências e os valores de exemplo.
 > Publicação: site em https://victortlacerda.github.io/cidade-geotecnica/, atualizado sozinho a cada envio para a `main` (GitHub Actions).
 
@@ -931,3 +931,29 @@ Vi só as imagens do vídeo, sem áudio. Parece um site WebGL; não consigo conf
 | 06/11/2026 | v3.16: **J2 (ensecadeira) animada em corte** no rio ao lado da ponte, com cravação, selo submerso, esgotamento com escoras, equilíbrio do selo, bloco e pilar a seco e extração; GitHub Pages religado | Aguardando suas correções; próxima: J1 (fundação do pilar da ponte) ou I1 |
 | 07/11/2026 | v3.17: **J1 (ponte com fundação em rio) animada em corte**, com estacas escavadas com camisa metálica, blocos, pilares, vigas e laje; ponte fixa refeita para combinar | Aguardando suas correções; próxima: I1 (aterro sanitário) |
 | 08/11/2026 | v3.18: **I1 (aterro sanitário) animado em corte**: célula, impermeabilização de fundo, lixo em camadas, drenos de gás, chorume até a lagoa, cobertura final e poços de monitoramento; face do corte com camadas limitadas à superfície | Aguardando suas correções; próximas: I2 a I5, G13 ou P3 da Zona H |
+| 23/12/2026 | v4.0 (prévia): **gráficos realistas, fase 1**, em `src/scene/realism.js` (vale para as 55 obras sem mudar cada uma) | Aguardando sua aprovação para ir ao site |
+
+## Gráficos realistas (v4.0)
+
+Tudo gerado por código, sem arquivos de imagem.
+
+**Fase 1, feita (prévia no ramo `graficos-realistas`):**
+- [x] Textura e relevo por camada: solo superficial com raízes e pedras, argila fissurada, areia com estratificação, silte laminado, rocha alterada em blocos, rocha sã fraturada
+- [x] Terreno com solo compactado, pedrisco, grama e calçada com juntas; asfalto com agregado, remendos e trincas; concreto com manchas; pintura de máquina com poeira
+- [x] Céu com nuvens que também ilumina a cena e aparece nos reflexos (vidro, aço, água)
+- [x] Sombra que acompanha a câmera (nítida de perto), oclusão de ambiente, brilho das luzes, vinheta
+- [x] Prédios com caixilho, peitoril, cortina, ar-condicionado e vidro que reflete; árvores com folhagem e vento; quinas chanfradas; água com ondas
+- [x] Noite com poças de luz e postes nas ruas transversais; luz de obra no corte à noite
+- [x] Botão HD/SD, com queda automática para SD em computador lento
+
+**Fase 2, a fazer (em ordem de ganho):**
+- [ ] Juntar objetos fixos por material (hoje cerca de 2.600 chamadas de desenho na visão geral, contando as sombras) para sobrar desempenho
+- [ ] Máquinas remodeladas: esteira com sapatas, cabine com vidro, mangueiras, cilindros, faróis
+- [ ] Pessoas com braços, pernas, capacete e colete refletivo
+- [ ] Poeira, lama, respingos de concreto, fumaça de escapamento e marcas de pneu
+- [ ] Prédios com volume real: sacadas, térreo com lojas, caixa d'água, antenas
+- [ ] Canteiros com tapume, andaimes, vergalhões, paletes e placas
+- [ ] Margem do rio com pedras e vegetação, espuma nos pilares e reflexo do entorno na água
+- [ ] Solo escavado irregular (marcas de caçamba nos taludes e no fundo das cavas)
+
+**Fase 3, opcional:** chuva e solo molhado, câmera cinematográfica com desfoque no tour guiado, sons de obra, modelos prontos .glb (aumentam muito o tamanho do arquivo), migração para WebGPU.

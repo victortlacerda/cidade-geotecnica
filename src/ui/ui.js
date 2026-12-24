@@ -143,6 +143,7 @@ export function initUI({ engine, controls, dn, section, works }) {
         <button id="m-ex" aria-pressed="true">Explorar</button><button id="m-tour" aria-pressed="false">Tour guiado</button>
       </div>
       <div class="tools">
+        <button class="ico" id="b-gfx" aria-label="Qualidade gráfica" title="Qualidade gráfica">HD</button>
         <button class="ico" id="b-night" aria-label="Alternar dia e noite" title="Dia / noite">${SVG.moon}</button>
         <button class="ico" id="b-home" aria-label="Voltar à visão geral" title="Visão geral">${SVG.home}</button>
       </div>
@@ -334,6 +335,9 @@ export function initUI({ engine, controls, dn, section, works }) {
   }
   $('m-ex').onclick = () => setMode(false); $('m-tour').onclick = () => setMode(true);
   $('b-home').onclick = () => { if (tourOn) setMode(false); else clearSelection(); controls.home(); };
+  $('b-gfx').style.cssText = 'font:700 12px/1 inherit;font-family:inherit;letter-spacing:.02em';
+  engine.gfx.onChange((l) => { const b = $('b-gfx'); b.textContent = l === 'alta' ? 'HD' : 'SD'; b.title = `Qualidade gráfica: ${l}`; b.setAttribute('aria-label', `Qualidade gráfica: ${l}. Clique para trocar`); });
+  $('b-gfx').onclick = () => engine.gfx.set(engine.gfx.level === 'alta' ? 'leve' : 'alta');
   $('b-night').onclick = () => {
     const n = !dn.isNight(); dn.setNight(n);
     $('b-night').innerHTML = n ? SVG.sun : SVG.moon;

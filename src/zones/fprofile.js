@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { terrainHoles } from '../scene/terrain.js';
+import { detail } from '../scene/realism.js';
+import { makeTree } from '../life/life.js';
 import { ease, clamp01, win, mat, noclip, person } from './fund.js';
 import { X1F, HOLE_F } from './fterra.js';
 
@@ -28,6 +30,7 @@ export function createProfile(engine, section, cfg) {
   const idx = (nb, flip) => { const a = []; for (let b = 0; b < nb; b++) for (let i = 0; i < NZ - 1; i++) { const o = (b * NZ + i) * 2, A = o, B = o + 1, C = o + 2, D = o + 3; if (flip) a.push(A, C, B, B, C, D); else a.push(A, B, C, B, D, C); } return a; };
   topG.setIndex(idx(1, true)); capG.setIndex(idx(NB, false)); bkG.setIndex(idx(NB, true));
   const topM = vm(), capM = vm(), bkM = vm(); capM.userData.noClip = true; capM.emissive = new THREE.Color(0x3a2a18);
+  detail(topM, 'profile'); detail(capM, 'soilcut');
   const top = new THREE.Mesh(topG, topM), cap = new THREE.Mesh(capG, capM), bk = new THREE.Mesh(bkG, bkM);
   top.receiveShadow = true; top.castShadow = true; cap.renderOrder = 2; [top, cap, bk].forEach((m) => { m.frustumCulled = false; root.add(m); });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(HOLE[1] - HOLE[0], HOLE[3] - HOLE[2]), mat(0x6f9c50, { r: 1 }));
@@ -48,8 +51,7 @@ export function createProfile(engine, section, cfg) {
     return out;
   };
   const tree = (x, z, y, s = 1) => {
-    const gr = new THREE.Group(), tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 1.3, 6), mat(0x6a4a2c)); tr.position.y = 0.65; gr.add(tr);
-    const fo = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0 * s, 0), mat(0x3f8a45, { r: 1 })); fo.position.y = 2.0; fo.castShadow = true; gr.add(fo); gr.position.set(x, y, z); root.add(gr); return gr;
+    const gr = makeTree(0.72 * s); gr.position.set(x, y, z); root.add(gr); return gr;
   };
   const stake = (x, z, y) => {
     const g = new THREE.Group(), p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.3, 6), mat(0xf3e9d2)); p.position.y = 0.65; g.add(p);
