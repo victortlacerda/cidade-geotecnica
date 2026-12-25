@@ -25,6 +25,7 @@ import { G6, G6_CAM, G6_MCAM, G6_STEPS, G6_STARTS, G6_LABELS } from '../zones/gp
 import { G5, G5_CAM, G5_MCAM, G5_STEPS, G5_STARTS, G5_LABELS } from '../zones/gvane.js';
 import { G11, G11_CAM, G11_MCAM, G11_STEPS, G11_STARTS, G11_LABELS } from '../zones/gpiezo.js';
 import { I1, I1_CAM, I1_MCAM, I1_STEPS, I1_STARTS, I1_LABELS } from '../zones/iland.js';
+import { I2, I2_CAM, I2_MCAM, I2_STEPS, I2_STARTS, I2_LABELS } from '../zones/iremed.js';
 import { J1, J1_CAM, J1_MCAM, J1_STEPS, J1_STARTS, J1_LABELS } from '../zones/jbridge.js';
 import { J2, J2_CAM, J2_MCAM, J2_STEPS, J2_STARTS, J2_LABELS } from '../zones/jcoffer.js';
 import { G12, G12_CAM, G12_MCAM, G12_STEPS, G12_STARTS, G12_LABELS } from '../zones/ginclin.js';
@@ -81,6 +82,7 @@ const CORTE = {
   G5: { box: G5.box, cam: G5_CAM, steps: G5_STEPS, starts: G5_STARTS, labels: G5_LABELS, sub: 'Vista em corte · sequência do ensaio', nome: 'Vane test (palheta)', tit: 'Etapas do ensaio', note: true, mcam: G5_MCAM },
   G11: { box: G11.box, cam: G11_CAM, steps: G11_STEPS, starts: G11_STARTS, labels: G11_LABELS, sub: 'Vista em corte · sequência da obra', nome: 'Piezômetros', tit: 'Etapas da instalação', note: true, mcam: G11_MCAM },
   G2: { box: G2.box, cam: G2_CAM, steps: G2_STEPS, starts: G2_STARTS, labels: G2_LABELS, sub: 'Vista em corte · sequência da sondagem', nome: 'Sondagem rotativa', tit: 'Etapas da sondagem', note: true, mcam: G2_MCAM },
+  I2: { box: I2.box, cam: I2_CAM, steps: I2_STEPS, starts: I2_STARTS, labels: I2_LABELS, sub: 'Vista em corte · sequência da obra', nome: 'Remediação de área contaminada', tit: 'Etapas da remediação', note: true, mcam: I2_MCAM },
   I1: { box: I1.box, cam: I1_CAM, steps: I1_STEPS, starts: I1_STARTS, labels: I1_LABELS, sub: 'Vista em corte · sequência da obra', nome: 'Aterro sanitário', tit: 'Etapas da obra', note: true, mcam: I1_MCAM },
   J1: { box: J1.box, cam: J1_CAM, steps: J1_STEPS, starts: J1_STARTS, labels: J1_LABELS, sub: 'Vista em corte · sequência da obra', nome: 'Ponte com fundação em rio', tit: 'Etapas da obra', note: true, mcam: J1_MCAM },
   J2: { box: J2.box, cam: J2_CAM, steps: J2_STEPS, starts: J2_STARTS, labels: J2_LABELS, sub: 'Vista em corte · sequência da obra', nome: 'Ensecadeira', tit: 'Etapas da obra', note: true, mcam: J2_MCAM },
