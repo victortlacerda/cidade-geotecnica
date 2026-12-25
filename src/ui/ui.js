@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import './style.css';
-import { ZONE_POS, ZONE_INFO, TOUR_ORDER, ZONE_LIST, ZONE_RECT, REMOTE_DZ, isRemote, E_XF, xfPt } from '../config.js';
+import { WORLD, ZONE_POS, ZONE_INFO, TOUR_ORDER, ZONE_LIST, ZONE_RECT, REMOTE_DZ, isRemote, E_XF, xfPt } from '../config.js';
 import { H } from '../scene/terrain.js';
 import catalogo from '../data/catalogo.json';
 import { TBM, TBM_STEPS, TBM_LABELS, TBM_STEP_STARTS } from '../zones/tbm.js';
@@ -206,7 +206,7 @@ export function initUI({ engine, controls, dn, section, works }) {
     let t = 0; const step = 1.2;
     for (let i = 0; i < 1100; i++, t += step) {
       const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
-      if (Math.abs(x) > 116 || Math.abs(z) > 71) { if (y < 0) return null; continue; }
+      if (x < WORLD.x0 || x > WORLD.x1 || z < WORLD.z0 || z > WORLD.z1) { if (y < 0) return null; continue; }
       if (y < H(x, z)) return zoneAt(x, z);
     }
     return null;

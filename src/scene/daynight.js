@@ -28,19 +28,19 @@ export function createDayNight(engine) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(3072, 3072);
   const sc = sun.shadow.camera;
-  sc.left = -165; sc.right = 165; sc.top = 165; sc.bottom = -165; sc.near = 10; sc.far = 700;
-  const WC = (WORLD.z0 + WORLD.z1) / 2; sun.target.position.set(0, 0, WC);
+  sc.left = -225; sc.right = 225; sc.top = 225; sc.bottom = -225; sc.near = 10; sc.far = 1000;
+  const WC = (WORLD.z0 + WORLD.z1) / 2; sun.target.position.set(50, 0, WC);
   // a sombra acompanha a câmera: de perto, a mesma textura cobre uma área menor e fica nítida
   const sunDir = new THREE.Vector3(0, 1, 0), ctr = new THREE.Vector3(), rx = new THREE.Vector3(), uy = new THREE.Vector3(), fw = new THREE.Vector3();
   let controls = null;
   engine.gfx.onChange((l) => { const s = l === 'alta' ? 4096 : 2048; if (sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); sun.shadow.map?.dispose(); sun.shadow.map = null; } });
   function fitShadow() {
-    let R = 165; ctr.set(0, 0, WC);
-    if (controls) { const c = controls.cur; R = Math.min(165, Math.max(26, c.dist * 0.95)); if (R < 160) { const k = Math.min(1, (165 - R) / 40), a = c.dist * 0.22 * k; ctr.set(c.tx - Math.sin(c.yaw) * a, c.ty * k, c.tz - Math.cos(c.yaw) * a); } }
+    let R = 225; ctr.set(50, 0, WC);
+    if (controls) { const c = controls.cur; R = Math.min(225, Math.max(26, c.dist * 0.95)); if (R < 220) { const k = Math.min(1, (225 - R) / 40), a = c.dist * 0.22 * k; ctr.set(c.tx - Math.sin(c.yaw) * a, c.ty * k, c.tz - Math.cos(c.yaw) * a); } }
     const px = (2 * R) / sun.shadow.mapSize.x; rx.set(0, 1, 0).cross(sunDir).normalize(); uy.copy(sunDir).cross(rx);
     const sx = Math.round(ctr.dot(rx) / px) * px, sy = Math.round(ctr.dot(uy) / px) * px, sz = ctr.dot(sunDir);
     ctr.copy(rx).multiplyScalar(sx).addScaledVector(uy, sy).addScaledVector(sunDir, sz);
-    sun.target.position.copy(ctr); sun.position.copy(ctr).addScaledVector(sunDir, 320);
+    sun.target.position.copy(ctr); sun.position.copy(ctr).addScaledVector(sunDir, 420);
     if (sc.right !== R) { sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.updateProjectionMatrix(); }
     sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.05 + px * 1.6; void fw;
   }

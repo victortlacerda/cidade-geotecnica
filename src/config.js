@@ -10,7 +10,11 @@ export const PIERS = { lines: [-74.8, -81.2], dx: 2.7, r: 0.6, casingTip: -11.0,
 // ensecadeira no rio, ao lado da ponte (Zona J): recinto de estacas-prancha com o bloco de um novo pilar
 export const COFFER = { x0: 90, x1: 100, z0: -81, z1: -75 };
 export const TUNNEL = { x: -90, zIn: -27, zOut: -122 };
-export const WORLD = { w: 230, z0: -164, z1: 70, d: 234, bottom: -28 };
+// o mundo vai de x0 (interior) a x1 (mar aberto); a cidade ocupa x < 112 e a costa fica à direita
+export const WORLD = { x0: -115, x1: 215, w: 330, z0: -205, z1: 70, d: 275, bottom: -28 };
+// costa (Zona K): rodovia litorânea com ponte estaiada na foz do rio, porto (z < 0) e praia (z > 0)
+export const COAST = { hx: 121, deck: 7, rampA: 52, rampB: -14, towers: [-58, -108], end: -150, quay: 160, beach: 133, pz0: -61, pz1: 2 };
+export const BREAKWATER = [[143, -114], [176, -110], [199, -88], [205, -60]];
 export const isRemote = (id) => id[0] === 'F' || id[0] === 'H';
 // Zona E na avenida central (x = 0): as obras de vias foram modeladas ao longo de x, no antigo lote de E; giram 90° e
 // deslocam para correr ao longo da avenida, entre C e D. O corte passa a ser um plano z = constante.
@@ -23,7 +27,8 @@ const lot = (cx, cz) => ({ x0: cx - 23 + (cx === 27 ? AVENUE_W / 2 - 4 : 0), x1:
 const L = (cx, cz) => lot(cx, cz), U = (a, b) => ({ x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), z0: Math.min(a.z0, b.z0), z1: Math.max(a.z1, b.z1) });
 // Quadras juntadas: C deitada na frente (antigo lote de C + antigo lote de E), D dupla no fundo; A cresce para a direita
 // até x = -31 e o resto do antigo lote de trás da C vira uma faixa da Zona E, colada à avenida.
-const taken = [[-81, -32], [-27, -32], [-27, 32], [27, 32], [27, -32], [81, -32]];
+// F, H e J ficam em terreno natural, sem quadra nem calçada
+const taken = [[-27, -126], [27, -126], [81, -126], [-81, -32], [-27, -32], [-27, 32], [27, 32], [27, -32], [81, -32]];
 const A_LOT = { x0: -104, x1: -31, z0: -58, z1: -6 }, E_LOT = { x0: -29, x1: -AVENUE_W / 2, z0: -58, z1: -6 };
 export const LOTS = [
   ...[-81, -27, 27, 81].flatMap((x) => [-32, 32, -126].map((z) => [x, z])).filter(([x, z]) => !taken.some(([a, b]) => a === x && b === z)).map(([x, z]) => lot(x, z)),
@@ -42,7 +47,8 @@ export const ZONE_RECT = {
   A: A_LOT, B: L(-81, 32), C: U(L(-27, 32), L(27, 32)), D: U(L(27, -32), L(81, -32)),
   E: { x0: E_LOT.x0, x1: AVENUE_W / 2, z0: -58, z1: -6 }, G: L(81, 32),
   F: L(-27, -126), H: L(27, -126), I: L(-81, -126),
-  J: { x0: 58, x1: 104, z0: -152, z1: -62 },   // ponte, trecho do rio com a ensecadeira e o lote da margem de lá
+  J: { x0: 58, x1: 104, z0: -140, z1: -62 },   // ponte, trecho do rio com a ensecadeira e o pátio da margem de lá
+  K: { x0: 127, x1: 172, z0: -62, z1: 66 },    // porto e praia
 };
 export const PLOT = { w: 46, d: 52 };
 
@@ -56,7 +62,8 @@ export const ROADS = {
   zMin: -65, zMax: 65,
 };
 // malha de ruas da área afastada (do outro lado do rio)
-export const ROADS_REMOTE = { vx: [-109, -54, 0, 54, 109], hz: [-94, -156], inner: 8, outer: 6, zMin: -159, zMax: -91 };
+// só a quadra do aterro tem ruas em volta; F, H e J têm a estrada da margem do rio e o morro atrás
+export const ROADS_REMOTE = { vx: [-109, -54], hz: [-94, -156], span: { '-156': [-112, -51] }, inner: 8, outer: 6, zMin: -159, zMax: -91 };
 // quadras sem zona: os antigos lotes de F e H na cidade (agora quarteirões) e os cantos da área afastada (mata)
 export const EXTRA_LOTS = [];
 
@@ -105,10 +112,11 @@ export const ZONE_INFO = {
   F: { curta: 'Cortes, aterros, compactação e taludes: o solo como material de construção e como risco.' },
   G: { curta: 'Sondagens, ensaios de campo e laboratório que dizem o que existe debaixo da obra.' },
   H: { curta: 'Barragens e pilhas de rejeito: grandes maciços de terra, água e segurança.' },
+  K: { curta: 'Porto, praia e obras costeiras: cais, quebra-mar, dragagem e aterros sobre solo mole à beira do mar.' },
   I: { curta: 'Geotecnia ambiental: aterro sanitário, proteção do solo e da água subterrânea e áreas contaminadas.' },
   J: { curta: 'Pontes e obras dentro d\'água: a fundação dos pilares no leito do rio e as ensecadeiras que permitem trabalhar a seco.' },
 };
-export const TOUR_ORDER = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+export const TOUR_ORDER = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
 export const ZONE_LIST = TOUR_ORDER;
 // ponto de referência (rótulo e câmera) de cada zona: centro da área
 export const ZONE_POS = Object.fromEntries(Object.entries(ZONE_RECT).map(([k, r]) => [k, [(r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2]]));

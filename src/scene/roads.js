@@ -7,11 +7,11 @@ import { detail } from './realism.js';
 // partes de um intervalo [a, b] fora dos trechos removidos de uma rua
 function pieces(along, at, a, b, R) {
   let out = [[a, b]];
-  if (R !== ROADS) return out;
+  if (R !== ROADS) { const s = along === 'x' && R.span?.[at]; return s ? [s] : out; }
   for (const g of ROAD_GAPS) if (g.along === along && g.at === at) out = out.flatMap(([p, q]) => (g.to <= p || g.from >= q ? [[p, q]] : [[p, g.from], [g.to, q]].filter(([u, v]) => v - u > 0.01)));
   return out;
 }
-const inGap = (along, at, v, R) => R === ROADS && ROAD_GAPS.some((g) => g.along === along && g.at === at && v > g.from && v < g.to);
+const inGap = (along, at, v, R) => (along === 'x' && R.span?.[at] && (v < R.span[at][0] || v > R.span[at][1])) || R === ROADS && ROAD_GAPS.some((g) => g.along === along && g.at === at && v > g.from && v < g.to);
 function boxGeo(w, h, d, x, y, z) {
   const g = new THREE.BoxGeometry(w, h, d);
   g.translate(x, y, z);
@@ -45,6 +45,8 @@ export function createRoads(engine) {
       for (let x = xMin + 12, i = 0; x <= xMax - 12; x += 13, i++) if (!xs.some((xx) => Math.abs(x - xx) < 10) && !inGap('x', z, x, R)) lampPts.push([x, z + (i % 2 ? offx : -offx)]);
     }
   }
+  // porto e calçadão da praia
+  for (let z = -56; z < 0; z += 13) for (const x of [129.5, 145.6]) lampPts.push([x, z]); for (let z = 8; z < 68; z += 10) lampPts.push([128, z]);
   // meio-fio ao redor de cada quadra
   for (const r of LOTS) {
     const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, w = r.x1 - r.x0, d = r.z1 - r.z0, t = 1.2;

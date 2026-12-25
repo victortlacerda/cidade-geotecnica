@@ -769,5 +769,65 @@
     "p": 1
    }
   ]
+ },
+ {
+  "id": "K",
+  "nome": "Porto e costa",
+  "obras": [
+   {
+    "id": "K1",
+    "nome": "Cais em cortina de estacas-prancha",
+    "origem": "💡",
+    "contexto": "",
+    "ideia": "Cravação das estacas-prancha, tirantes até a parede de ancoragem, aterro atrás e dragagem na frente",
+    "corte": "Cortina, tirante, aterro e fundo dragado",
+    "p": 2
+   },
+   {
+    "id": "K2",
+    "nome": "Quebra-mar de enrocamento",
+    "origem": "💡",
+    "contexto": "",
+    "ideia": "Lançamento do núcleo, filtro e carapaça de blocos por caminhão e guindaste",
+    "corte": "Núcleo, filtro, carapaça e leito marinho",
+    "p": 2
+   },
+   {
+    "id": "K3",
+    "nome": "Ponte estaiada (fundação do mastro)",
+    "origem": "💡",
+    "contexto": "",
+    "ideia": "Estacas de grande diâmetro, bloco, mastro e estais montados por aduelas",
+    "corte": "Estacas, bloco e mastro",
+    "p": 2
+   },
+   {
+    "id": "K4",
+    "nome": "Dragagem e aterro hidráulico",
+    "origem": "💡",
+    "contexto": "",
+    "ideia": "Draga aspira areia do fundo e recalca para formar a retroárea do porto",
+    "corte": "Bota-fora, aterro hidráulico e fundo dragado",
+    "p": 3
+   },
+   {
+    "id": "K5",
+    "nome": "Retroárea sobre solo mole",
+    "origem": "💡",
+    "contexto": "",
+    "ideia": "Drenos verticais e sobrecarga para acelerar o recalque da argila marinha antes do pavimento",
+    "corte": "Argila marinha, drenos e recalque",
+    "p": 3
+   },
+   {
+    "id": "K6",
+    "nome": "Erosão costeira e engorda de praia",
+    "origem": "💡",
+    "contexto": "",
+    "ideia": "Perda de areia, espigões e recomposição da faixa de praia",
+    "corte": "Perfil da praia antes e depois",
+    "p": 3
+   }
+  ]
  }
 ]

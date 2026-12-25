@@ -16,26 +16,23 @@ const boxG = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g
 export function buildRiver(ctx) {
   const { add, upd } = ctx;
   const root = new THREE.Group(); root.name = 'river'; add(root);
-  const W = WORLD.w, zc = (RIVER.z0 + RIVER.z1) / 2, wd = RIVER.z1 - RIVER.z0;
+  const zc = (RIVER.z0 + RIVER.z1) / 2, wd = RIVER.z1 - RIVER.z0;
 
   // água
   const waterM = mat(COL.water, { r: 0.2, m: 0.05, extra: { transparent: true, opacity: 0.88 } });
-  const ws = new THREE.Shape(); ws.moveTo(-W / 2, RIVER.z0); ws.lineTo(W / 2, RIVER.z0); ws.lineTo(W / 2, RIVER.z1); ws.lineTo(-W / 2, RIVER.z1); ws.lineTo(-W / 2, RIVER.z0);
+  const ws = new THREE.Shape(); [[WORLD.x0, RIVER.z0], [110, RIVER.z0], [110, WORLD.z0], [WORLD.x1, WORLD.z0], [WORLD.x1, WORLD.z1], [116, WORLD.z1], [116, RIVER.z1], [WORLD.x0, RIVER.z1], [WORLD.x0, RIVER.z0]].forEach(([a, b], i) => (i ? ws.lineTo(a, b) : ws.moveTo(a, b)));
   { const h = new THREE.Path(), C = COFFER; h.moveTo(C.x0, C.z0); h.lineTo(C.x0, C.z1); h.lineTo(C.x1, C.z1); h.lineTo(C.x1, C.z0); h.lineTo(C.x0, C.z0); ws.holes.push(h); }
   const wgeo = new THREE.ShapeGeometry(ws); wgeo.rotateX(Math.PI / 2);   // (x, y) da forma → (x, z) do mundo
   waterM.roughness = 0.12; waterM.metalness = 0; waterM.envMapIntensity = 1.6; detail(waterM, 'water');
   const water = new THREE.Mesh(wgeo, waterM); water.position.y = RIVER.water; water.name = 'river-water'; water.receiveShadow = true; root.add(water);
   water.material.side = THREE.DoubleSide;
   // água vista nas paredes laterais do diorama (entre o leito e o nível d'água)
-  for (const sx of [-1, 1]) {
-    const pos = [], x = sx * (W / 2 + 0.04);
-    for (let z = RIVER.z0; z < RIVER.z1; z += 0.5) {
-      const ya = Math.min(H(sx * W / 2, z), RIVER.water), yb = Math.min(H(sx * W / 2, z + 0.5), RIVER.water);
-      if (ya >= RIVER.water && yb >= RIVER.water) continue;
-      pos.push(x, ya, z, x, RIVER.water, z, x, yb, z + 0.5, x, RIVER.water, z, x, RIVER.water, z + 0.5, x, yb, z + 0.5);
-    }
+  {
+    const pos = [], wl = RIVER.water, face = (ax, az, bx, bz, ox, oz) => { const ya = Math.min(H(ax, az), wl), yb = Math.min(H(bx, bz), wl); if (ya >= wl && yb >= wl) return; const A = [ax + ox, az + oz], B = [bx + ox, bz + oz]; pos.push(A[0], ya, A[1], A[0], wl, A[1], B[0], yb, B[1], A[0], wl, A[1], B[0], wl, B[1], B[0], yb, B[1]); };
+    for (let z = WORLD.z0; z < WORLD.z1; z += 1) { face(WORLD.x0, z, WORLD.x0, z + 1, -0.04, 0); face(WORLD.x1, z, WORLD.x1, z + 1, 0.04, 0); }
+    for (let x = 110; x < WORLD.x1; x += 1) { face(x, WORLD.z1, x + 1, WORLD.z1, 0, 0.04); face(x, WORLD.z0, x + 1, WORLD.z0, 0, -0.04); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
-    root.add(new THREE.Mesh(g, mat(0x3f86b8, { r: 0.3, extra: { side: THREE.DoubleSide } })));
+    root.add(new THREE.Mesh(g, mat(0x2f7fa6, { r: 0.25, extra: { side: THREE.DoubleSide } })));
   }
 
   // traçado do túnel (passa por baixo do rio): faixa tracejada sobre a água, de margem a margem

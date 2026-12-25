@@ -6,9 +6,9 @@ Uma cidade 3D interativa onde cada obra de engenharia geotécnica pode ser abert
 
 ![Visão geral da Cidade Geotécnica](docs/img/cidade.jpg)
 
-## 55 obras animadas em corte
+## 56 obras animadas em corte
 
-A cidade tem dez zonas temáticas. Clique numa zona para ver o catálogo de obras e escolha **Ver em corte**: a câmera entra na seção do terreno e a obra é executada etapa por etapa. O painel lateral explica cada fase, e dá para pausar, mudar a velocidade e ligar ou desligar os rótulos.
+A cidade tem onze zonas temáticas, entre a serra e o mar. Clique numa zona para ver o catálogo de obras e escolha **Ver em corte**: a câmera entra na seção do terreno e a obra é executada etapa por etapa. O painel lateral explica cada fase, e dá para pausar, mudar a velocidade e ligar ou desligar os rótulos.
 
 ![Cortina atirantada (D5) em corte](docs/img/d5-cortina-atirantada.jpg)
 
@@ -36,10 +36,13 @@ Um rio corre atrás da cidade. Do outro lado fica uma área afastada com as zona
 | F | Obras de terra e encostas | F1 a F5 |
 | G | Investigação e ensaios | G1 SPT, G2 sondagem rotativa, G3 CPT, G4 CPTU, G5 vane, G6 placa, G7 prova de carga, G8 PDA, G9 PIT, G10 recalques, G11 piezômetros, G12 inclinômetro |
 | H | Barragens e rejeitos | H1 barragem de terra, H4 pilha de rejeitos |
-| I | Geotecnia ambiental | I1 aterro sanitário |
+| I | Geotecnia ambiental | I1 aterro sanitário, I2 remediação de área contaminada |
 | J | Pontes e obras em rio | J1 ponte com fundação em rio, J2 ensecadeira |
+| K | Porto e costa | catálogo definido, obras a animar (cais, quebra-mar, ponte estaiada, dragagem) |
 
 ![Zona D, escavações e contenções, com o catálogo de obras](docs/img/zona-d.jpg)
+
+![Porto, praia e ponte estaiada](docs/img/litoral.jpg)
 
 ## Recursos
 

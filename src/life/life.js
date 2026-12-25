@@ -43,6 +43,9 @@ function carGeometry() {
   return k.geo();
 }
 
+// carro avulso, para trajetos próprios
+export function makeCar(color) { const m = new THREE.InstancedMesh(carGeometry(), kitMaterial(), 1); m.setMatrixAt(0, new THREE.Matrix4()); m.setColorAt(0, new THREE.Color(color)); m.castShadow = m.receiveShadow = true; const g = new THREE.Group(); g.add(m); return g; }
+
 export function createTraffic(engine) {
   const loops = [];
   for (const RG of [ROADS, ROADS_REMOTE]) {
@@ -144,7 +147,7 @@ function treeParts() {
   const trunk = new THREE.CylinderGeometry(0.18, 0.26, 1.6, 6); trunk.translate(0, 0.8, 0);
   // copa: miolo escuro + tufos de folhas (planos recortados com a normal apontando para fora, para a luz ficar macia)
   const BL = [[0, 2.7, 0, 1.45], [0.75, 3.1, 0.35, 0.95], [-0.7, 3.2, -0.3, 1.0], [0.15, 3.95, 0.1, 1.05], [-0.25, 2.6, 0.85, 0.85], [0.3, 2.7, -0.85, 0.85]];
-  const core = mergeGeometries(BL.map(([x, y, z, r]) => { const g = new THREE.IcosahedronGeometry(r * 0.5, 1); g.translate(x, y, z); return g; }));
+  const core = mergeGeometries(BL.map(([x, y, z, r]) => { const g = new THREE.IcosahedronGeometry(r * 0.55, 0); g.translate(x, y, z); return g; }));
   const RL = rng(91), cards = [], C0 = new THREE.Vector3(0, 2.9, 0), eu = new THREE.Euler(), v = new THREE.Vector3();
   for (const [bx, by, bz, r] of BL) for (let k = 0, n = Math.round(r * 11); k < n; k++) {
     const th = Math.acos(1 - 2 * (k + 0.5) / n), ph = k * 2.39996 + RL(), g = new THREE.PlaneGeometry(1.15, 1.15), c = new THREE.Vector3(bx + Math.sin(th) * Math.cos(ph) * r * 0.86, by + Math.cos(th) * r * 0.82, bz + Math.sin(th) * Math.sin(ph) * r * 0.86);
@@ -155,17 +158,18 @@ function treeParts() {
   }
   const trunkM = new THREE.MeshStandardMaterial({ color: 0x5d4633, roughness: 1 });
   const leafM = detail(new THREE.MeshStandardMaterial({ map: leafTexture(), alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.78, vertexColors: true, envMapIntensity: 0.8 }), 'leaf');
-  parts = { trunk, core, cards: mergeGeometries(cards), trunkM, leafM, coreM: detail(new THREE.MeshStandardMaterial({ color: 0x2c4419, roughness: 1 }), 'leaf') };
+  const lite = cards.filter((_, i) => i % 3 === 0).map((g) => { const c = g.clone(), p = c.attributes.position, m = [0, 0, 0]; for (let i = 0; i < 4; i++) { m[0] += p.getX(i) / 4; m[1] += p.getY(i) / 4; m[2] += p.getZ(i) / 4; } for (let i = 0; i < 4; i++) p.setXYZ(i, m[0] + (p.getX(i) - m[0]) * 1.55, m[1] + (p.getY(i) - m[1]) * 1.55, m[2] + (p.getZ(i) - m[2]) * 1.55); return c; });
+  parts = { trunk, core, lite: mergeGeometries(lite), cards: mergeGeometries(cards), trunkM, leafM, coreM: detail(new THREE.MeshStandardMaterial({ color: 0x2c4419, roughness: 1 }), 'leaf') };
   return parts;
 }
 // árvore avulsa (usada dentro dos cortes)
 export function makeTree(s = 1) {
   const P = treeParts(), g = new THREE.Group(); for (const [ge, m] of [[P.trunk, P.trunkM], [P.core, P.coreM], [P.cards, P.leafM]]) { const o = new THREE.Mesh(ge, m); o.castShadow = o.receiveShadow = true; g.add(o); } g.scale.setScalar(s); return g;
 }
-export function createTrees(positions0, seed = 3) {
+export function createTrees(positions0, seed = 3, lite = false) {
   const R = rng(seed);
   const positions = positions0.filter(([x, z]) => !(x > -47.5 && x < -5 && z > -59 && z < -5) && !(x > 2 && x < 51 && z > -59 && z < -5));   // morro da zona F: as obras de terra refazem o perfil do terreno
-  const P = treeParts(), n = positions.length, tg = new THREE.InstancedMesh(P.trunk, P.trunkM, n), cg = new THREE.InstancedMesh(P.cards, P.leafM, n), kg = new THREE.InstancedMesh(P.core, P.coreM, n);
+  const P = treeParts(), n = positions.length, tg = new THREE.InstancedMesh(P.trunk, P.trunkM, n), cg = new THREE.InstancedMesh(lite ? P.lite : P.cards, P.leafM, n), kg = new THREE.InstancedMesh(P.core, P.coreM, n);
   tg.castShadow = cg.castShadow = true; cg.receiveShadow = true;
   const greens = [0xffffff, 0xe6f0c8, 0xd2e6c4, 0xfff2c0, 0xc8dcc0];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3();

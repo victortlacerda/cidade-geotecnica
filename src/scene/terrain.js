@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { detail } from './realism.js';
-import { WORLD, STRATA, COL, REMOTE_DZ, RIVER, TUNNEL } from '../config.js';
+import { WORLD, STRATA, COL, REMOTE_DZ, RIVER, TUNNEL, COAST, BREAKWATER } from '../config.js';
 
 export const sstep = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -70,6 +70,34 @@ const exitCut = (x, z) => { const s = z - EXIT.zp, d = Math.max(Math.abs(x - EXI
 // perfil do rio (0 fora, 1 no leito), ao longo de z
 export const riverF = (z) => sstep(RIVER.z1, RIVER.z1 - RIVER.bank, z) * sstep(RIVER.z0, RIVER.z0 + RIVER.bank, z);
 
+// serra atrás da área afastada: começa rasa atrás dos lotes e sobe até o fundo do mundo
+const lerp = (a, b, t) => a + (b - a) * t;
+function range(x, z) {
+  const d = lerp(-162, -147, sstep(-62, -50, x)) - z; if (d <= 0) return 0;
+  const crest = 25 + 9 * Math.sin(x * 0.045 + 1) + 5 * Math.sin(x * 0.11 + z * 0.06);
+  return Math.max(0, crest * sstep(0, 50, d) + (Math.abs(Math.sin(x * 0.17 + z * 0.09)) - 0.45) * 5 * sstep(6, 34, d));
+}
+const segD = (x, z, a, b) => { const ux = b[0] - a[0], uz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); return Math.hypot(x - a[0] - ux * t, z - a[1] - uz * t); };
+export const mouthN = (x) => Math.max(-104, RIVER.z0 - Math.max(0, x - 109) * 1.25);          // margem norte da foz
+export const shoreX = (z) => 147.5 + 3.5 * Math.sin(z * 0.07);                                    // linha d'água da praia
+// teto do terreno na costa: praia, cais vertical, foz do rio e costão ao norte
+function coast(x, z, h) {
+  if (x < 110) return h;
+  const sea = -8.8, zn = mouthN(x);
+  let c;
+  if (z > COAST.pz1) { const s = x - (shoreX(z) - 147.5); c = Math.max(sea, 0.35 - (s - COAST.beach) * 0.115 - Math.max(0, s - 156) * 0.1); }
+  else if (z > COAST.pz0) c = x < COAST.quay - 0.4 ? 99 : sea;
+  else {
+    const mouth = Math.max(sea, -4.2 - (x - 112) * 0.07), nx = x - 129 - 7 * Math.sin(z * 0.09) - 4 * Math.sin(z * 0.21 + 1), cliff = Math.max(sea, Math.min(99, 17 - nx * 0.95));
+    const low = lerp(cliff, Math.min(cliff, 0.6), sstep(-116, -106, z)); c = lerp(low, mouth, sstep(zn - 3.5, zn + 1.5, z));
+    if (z > RIVER.z1 - 1 && x < 116) c = 99;
+  }
+  h = Math.min(h, c);
+  // molhe de enrocamento que protege o porto
+  let d = 99; for (let i = 0; i < BREAKWATER.length - 1; i++) d = Math.min(d, segD(x, z, BREAKWATER[i], BREAKWATER[i + 1]));
+  return d < 16 ? Math.max(h, 1.0 - Math.max(0, d - 1.6) * 0.72) : h;
+}
+
 export function Hraw(x, z) {
   let h = 0;
   // Zona A: colina do emboque
@@ -78,6 +106,8 @@ export function Hraw(x, z) {
   const zr = z - REMOTE_DZ;
   // colina da saída do túnel (área afastada, à esquerda) e morros nos cantos
   h += Math.min(bump(x, z, EXIT.x, EXIT.cz, 15, 12, 11), exitCut(x, z) + 0.0) + bump(x, z, -100, -140, 8, 8, 5) + bump(x, z, 97, -134, 11, 12, 8);
+  // serra ao fundo, contrafortes que ligam os morros das zonas F e H a ela e o morro do túnel rodoviário
+  if (z < -128) h += range(x, z) + bump(x, z, -27, -151, 23, 10, 6) + bump(x, z, 60, -144, 9, 14, 9) + bump(x, z, COAST.hx, -168, 26, 19, 22) + bump(x, z, 92, -152, 20, 14, 9);
   // Zona F: encosta em bancadas
   h += terrace(bump(x, zr, -27, -38, 20, 20, 12.6), 2.4);
   // Zona H: vale da barragem
@@ -87,7 +117,7 @@ export function Hraw(x, z) {
     const m = sstep(-28, -40, z);
     const side = sstep(5, 13, a) * (1 - sstep(19, 24, a)) * 13;
     const rise = Math.max(0, -36 - z) * 0.1 * (1 - sstep(4, 10, a));
-    const back = sstep(-46, -52, z) * (1 - sstep(-54, -58, z)) * 13 * (1 - sstep(19, 24, a));
+    const back = sstep(-46, -52, z) * (1 - 0.6 * sstep(-54, -58, z)) * 13 * (1 - sstep(19, 24, a)) * (1 - sstep(-70, -95, z));
     h += (rise + side) * m + back;
     z = zr + REMOTE_DZ;
   }
@@ -96,7 +126,9 @@ export function Hraw(x, z) {
   // rio atrás da cidade
   const f = riverF(z);
   if (f > 0) h = h * (1 - f) + RIVER.bed * f;
-  return h;
+  // plataforma da rodovia entre a ponte estaiada e o túnel
+  { const a = Math.abs(x - COAST.hx); if (a < 14 && z < -126) h = lerp(h, COAST.deck - 0.25, (1 - sstep(6.8, 13, a)) * sstep(-128, -138, z) * (1 - sstep(COAST.end + 1, COAST.end - 1, z))); }
+  return coast(x, z, h);
 }
 export function H(x, z) {
   const h = Hraw(x, z);
@@ -124,6 +156,7 @@ const cCut = new THREE.Color(0xc79f74);
 export function colorOf(x, y, z, out, cutOverride) {
   const cutHere = cutOverride === undefined ? isCut(x, z) : cutOverride;
   if (y > -0.25 && cutHere) { out.copy(cCut); const n = nz(x * 1.7, z * 1.7, 3) * 0.03; out.r += n; out.g += n; out.b += n; return out; }
+  if (x > 130 && z > COAST.pz1) return out.setRGB(0.72, 0.58, 0.38);
   if (y > -0.25) {
     const g = sstep(0.4, 4.5, y);
     out.copy(cTop).lerp(cGrass, g);
@@ -170,7 +203,7 @@ export function createTerrain() {
   const c = new THREE.Color();
   for (let j = 0; j <= nzc; j++) {
     for (let i = 0; i <= nx; i++) {
-      const x = -W / 2 + i, z = ZA + j, y = H(x, z);
+      const x = WORLD.x0 + i, z = ZA + j, y = H(x, z);
       const k = j * (nx + 1) + i;
       pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
       colorOf(x, y, z, c);
@@ -196,10 +229,10 @@ export function createTerrain() {
 
   // paredes laterais com as camadas de solo (o "corte" do diorama)
   const edges = [
-    { pts: (t) => [-W / 2 + t, WORLD.z1], n: W }, // frente, x crescente
-    { pts: (t) => [W / 2 - t, WORLD.z0], n: W }, // fundo, x decrescente
-    { pts: (t) => [-W / 2, WORLD.z0 + t], n: D }, // esquerda, z crescente
-    { pts: (t) => [W / 2, WORLD.z1 - t], n: D }, // direita, z decrescente
+    { pts: (t) => [WORLD.x0 + t, WORLD.z1], n: W }, // frente, x crescente
+    { pts: (t) => [WORLD.x1 - t, WORLD.z0], n: W }, // fundo, x decrescente
+    { pts: (t) => [WORLD.x0, WORLD.z0 + t], n: D }, // esquerda, z crescente
+    { pts: (t) => [WORLD.x1, WORLD.z1 - t], n: D }, // direita, z decrescente
   ];
   const wpos = [], wcol = [], widx = [], wlay = [];
   let vi = 0;
@@ -209,15 +242,16 @@ export function createTerrain() {
       const [xa, za] = e.pts(t), [xb, zb] = e.pts(t + 1);
       const ya = H(xa, za), yb = H(xb, zb);
       const Ba = bounds(xa, za), Bb = bounds(xb, zb);
-      const colsA = [ya, Ba.b1, Ba.b2, Ba.naTop, Ba.naBot, Ba.b3, Ba.b4, Ba.b5, WORLD.bottom];
-      const colsB = [yb, Bb.b1, Bb.b2, Bb.naTop, Bb.naBot, Bb.b3, Bb.b4, Bb.b5, WORLD.bottom];
+      // na serra: solo, solo residual, rocha alterada e rocha sã acompanhando a encosta
+      const hill = Math.min(ya, yb) > 3, col = (y, B) => (hill ? [y, y - 1.6, y * 0.62 - 1, y * 0.3 - 4, -20, -20, -20, -20, WORLD.bottom] : [y, B.b1, B.b2, B.naTop, B.naBot, B.b3, B.b4, B.b5, WORLD.bottom].map((v) => Math.min(v, y)));
+      const colsA = col(ya, Ba), colsB = col(yb, Bb), HL = [0, 1, 6, 7, 7, 7, 7, 7];
       for (let L = 0; L < 8; L++) {
-        const cc = strataC[layerCols[L]];
+        const li = hill ? HL[L] : layerCols[L], cc = strataC[li];
         const q = [
           [xa, colsA[L], za], [xa, colsA[L + 1], za],
           [xb, colsB[L], zb], [xb, colsB[L + 1], zb],
         ];
-        for (const p of q) { wpos.push(p[0], p[1], p[2]); wcol.push(cc.r, cc.g, cc.b); wlay.push(layerCols[L]); }
+        for (const p of q) { wpos.push(p[0], p[1], p[2]); wcol.push(cc.r, cc.g, cc.b); wlay.push(li); }
         widx.push(vi, vi + 1, vi + 2, vi + 1, vi + 3, vi + 2);
         vi += 4;
       }
@@ -243,7 +277,7 @@ export function createTerrain() {
     new THREE.PlaneGeometry(W * 1.5, D * 1.9),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false })
   );
-  sh.rotation.x = -Math.PI / 2; sh.position.set(0, WORLD.bottom - 0.5, (WORLD.z0 + WORLD.z1) / 2);
+  sh.rotation.x = -Math.PI / 2; sh.position.set((WORLD.x0 + WORLD.x1) / 2, WORLD.bottom - 0.5, (WORLD.z0 + WORLD.z1) / 2);
   group.add(sh);
   return group;
 }

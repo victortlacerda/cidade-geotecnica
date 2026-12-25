@@ -1,14 +1,14 @@
 # 🏗️ Cidade Geotécnica 3D — Roadmap e Planejamento
 
-> Nome provisório. Versão 4.0 · 24/12/2026
-> Status: **55 obras animadas em corte, de 79 no catálogo. O conteúdo NÃO está pronto**: em 23/12/2026 a prioridade mudou para os gráficos (v4.0). Para retomar, veja **Onde paramos** logo abaixo.
+> Nome provisório. Versão 4.2 · 24/12/2026
+> Status: **56 obras animadas em corte, de 85 no catálogo.** A próxima da fila está em **Onde paramos** logo abaixo.
 > Publicação: site em https://victortlacerda.github.io/cidade-geotecnica/, atualizado sozinho a cada envio para a `main` (GitHub Actions).
 
 ---
 
 ## 📍 Onde paramos (leia primeiro)
 
-Em 23/12/2026 as obras foram pausadas para refazer os gráficos. **Nada foi cancelado.** A última obra feita foi a **I1 (aterro sanitário, v3.18)**, e a próxima da fila era a **I2**.
+As obras foram pausadas em 23/12/2026 para refazer os gráficos e retomadas em 24/12 com a **I2 (remediação, v4.1)**. No mesmo dia o mapa ganhou litoral, porto, serra e ponte estaiada (v4.2). A próxima da fila é a **I3**.
 
 ### Feito e a fazer, por zona
 
@@ -22,13 +22,16 @@ Em 23/12/2026 as obras foram pausadas para refazer os gráficos. **Nada foi canc
 | F Obras de terra e encostas | 5 de 8 | F6 solos colapsíveis, F7 solos expansivos, F9 drenagem em obras de terra |
 | G Investigação e ensaios | 12 de 13 | G13 laboratório (prédio-ícone, sem animação de obra) |
 | H Barragens e rejeitos | 2 de 6 | H2 enrocamento, H3 barragem de rejeitos (alteamentos), H5 pilha de estéril, H6 vertedouro e drenagem interna |
-| I Geotecnia ambiental | 1 de 5 | I2 remediação, I3 poços de monitoramento, I4 encerramento de aterro, I5 tratamento de chorume |
+| I Geotecnia ambiental | 2 de 5 | I3 poços de monitoramento, I4 encerramento de aterro, I5 tratamento de chorume |
 | J Pontes e obras em rio | 2 de 2 | nenhuma (ideias: proteção de margens, dragagem) |
-| **Total** | **55 de 79** | **24** |
+| K Porto e costa (nova) | 0 de 6 | K1 cais de estacas-prancha, K2 quebra-mar, K3 ponte estaiada (fundação do mastro), K4 dragagem e aterro hidráulico, K5 retroárea sobre solo mole, K6 erosão e engorda de praia |
+| **Total** | **56 de 85** | **29** |
 
 ### Ordem proposta para retomar
 
-- [ ] 1. I2 e I3 (prioridade 2)
+- [x] 1a. I2
+- [ ] 1b. I3 (prioridade 2)
+- [ ] 1c. K1, K2 e K3 (sugestão minha, depende de você confirmar a lista da Zona K)
 - [ ] 2. G13, que fecha a Zona G e já abre caminho para o repositório de estudo
 - [ ] 3. H3, H2, H5, H6
 - [ ] 4. C10, C5, C12, C15, C11, C8, C9
@@ -38,7 +41,7 @@ Em 23/12/2026 as obras foram pausadas para refazer os gráficos. **Nada foi canc
 
 ### O que depende de você
 
-As sequências e os valores das 55 obras ainda esperam sua confirmação (já respondidas: decisões da Zona A em 4.2.1 e camisa metálica na J1); os números são **exemplo, não é de projeto**.
+As sequências e os valores das 56 obras ainda esperam sua confirmação (já respondidas: decisões da Zona A em 4.2.1 e camisa metálica na J1); os números são **exemplo, não é de projeto**.
 
 - [ ] Sequências das zonas A (4.3), B (4B), C (4C), D (4D), E (4E), F (4F), G (4G) e H (4H)
 - [ ] J1: comprimento e diâmetro das estacas, camisa perdida ou recuperada, ensecadeira ou forma suspensa
@@ -47,6 +50,8 @@ As sequências e os valores das 55 obras ainda esperam sua confirmação (já re
 - [ ] G12: inclinômetro no aterro, na encosta ou na escavação
 - [ ] Mapa: altura da ponte e túnel em corte sob o rio
 - [ ] Lista de obras da Zona I
+- [ ] Lista de obras da Zona K (as seis são sugestões minhas)
+- [ ] I2: contaminante (hoje gasolina), tipo de barreira (hoje carvão ativado), profundidades e meta de benzeno
 - [ ] Perguntas abertas da seção 10 (nome do app, público, variantes de barragem)
 
 ---
@@ -73,8 +78,9 @@ As sequências e os valores das 55 obras ainda esperam sua confirmação (já re
 | F — Obras de terra e encostas | [x] | 5/8 | [ ] |
 | G — Investigação e ensaios | [x] | 12/13 | [ ] |
 | H — Barragens e rejeitos | [x] | 2/6 | [ ] |
-| I — Geotecnia ambiental | [ ] | 1/5 | [ ] |
+| I — Geotecnia ambiental | [ ] | 2/5 | [ ] |
 | J — Pontes e obras em rio | [x] | 2/2 | [ ] |
+| K — Porto e costa | [ ] | 0/6 | [ ] |
 
 ---
 
@@ -126,6 +132,12 @@ As oito zonas: **A Túneis · B Fundação direta · C Fundação profunda · D 
 - **Túnel** (Zona A): o NATM do emboque segue para o norte, passa por baixo da rua do fundo e do rio (traçado tracejado sobre a água e poços de ventilação nas margens) e sai num portal na face norte de uma colina, na área afastada, com acesso até a rua do fundo.
 - **Ponte** (perto da Zona D): tabuleiro com rampas, dois pilares duplos sobre blocos no leito do rio, encontros nas margens, guarda-corpo, postes e trânsito em mão dupla. É a ponte da futura obra **C17 (fundação de ponte em rio)**.
 - Pendente: se a ponte deve ser mais alta (hoje o tabuleiro fica a 1,4 m da rua, para caber no diorama), se o túnel deve aparecer em corte sob o rio, e se a C17 entra agora (fundação de um dos pilares sendo executada na água).
+
+**I2 Remediação de área contaminada (v4.1, animada em corte).** Mesma seção da I1 (x = -71): um posto antigo com tanque furado. 1 Vazamento: resíduo no solo, fase livre sobre o nível d'água e pluma dissolvida indo para o rio → 2 Investigação com quatro poços (montante, fonte, pluma, jusante) → 3 Remoção da fonte: tanque retirado, escavação de 4,2 m e reaterro limpo → 4 Barreira reativa com carvão ativado, encaixada no silte → 5 Bombeio com cone de rebaixamento, extração de vapores e estação de tratamento → 6 Monitoramento, rebote e encerramento abaixo da meta.
+- Valores adotados (exemplo, não é de projeto): benzeno de 4.200 a 2,4 µg/L em 48 meses, rebaixamento de 1,25 m, barreira até 13,2 m. Meta de 5 µg/L para benzeno na água subterrânea.
+
+**Mapa v4.2, litoral e serra (pedido seu).** F, H e J saíram das quadras: ficam no pé de uma serra contínua, com estrada de terra subindo a encosta e só a estrada da margem do rio na frente. O rio desemboca no mar à direita. Rodovia litorânea com viaduto, **ponte estaiada** na foz (vão central de 50 m, mastros de 42 m, proporções de maquete) e túnel rodoviário na serra. **Zona K**: porto com cais, dois portêineres, contêineres e navio; praia com calçadão, coqueiros, quiosques e ondas; molhe de enrocamento com farol. A ponte pequena continua sendo a da J1 (ponte local).
+- Pendente: se a ponte da J1 também deve crescer (exige refazer a animação dela) e se a Zona K deve ter outras obras.
 
 ### 2.2 Termos que entendi (confirme, pois veio de áudio)
 
@@ -260,7 +272,7 @@ Legenda. **Origem:** ✅ você citou (na conversa ou no checklist) · 💡✔ su
 | [ ] H5 Pilha de estéril | 💡✔ | Basculamento por caminhões, bancos | Bancos e fundação | 3 |
 | [ ] H6 Vertedouro e drenagem interna de barragens | 💡✔ | Vertedouro em operação, filtros e drenos | Filtro, dreno de pé e fluxo | 3 |
 
-**Resumo:** 79 obras no catálogo (A3 · B6 · C15 · D14 · E7 · F8 · G13 · H6 · I5 · J2). Não precisa fazer todas. O catálogo guarda tudo; você escolhe, zona a zona, o que entra em P1. Muitas obras de uma mesma zona compartilham o cenário, o corte e as máquinas (as estacas, por exemplo), então acrescentar uma variante costuma custar bem menos que a primeira.
+**Resumo:** 85 obras no catálogo (A3 · B6 · C15 · D14 · E7 · F8 · G13 · H6 · I5 · J2 · K6). Não precisa fazer todas. O catálogo guarda tudo; você escolhe, zona a zona, o que entra em P1. Muitas obras de uma mesma zona compartilham o cenário, o corte e as máquinas (as estacas, por exemplo), então acrescentar uma variante costuma custar bem menos que a primeira.
 
 ### 2.4 Onde foi parar cada item do seu checklist
 
@@ -980,6 +992,8 @@ Vi só as imagens do vídeo, sem áudio. Parece um site WebGL; não consigo conf
 | 08/11/2026 | v3.18: **I1 (aterro sanitário) animado em corte**: célula, impermeabilização de fundo, lixo em camadas, drenos de gás, chorume até a lagoa, cobertura final e poços de monitoramento; face do corte com camadas limitadas à superfície | Aguardando suas correções; próximas: I2 a I5, G13 ou P3 da Zona H |
 | 23/12/2026 | v4.0 (prévia): **gráficos realistas, fase 1**, em `src/scene/realism.js` (vale para as 55 obras sem mudar cada uma) | Aprovada em 24/12 |
 | 24/12/2026 | v4.0: **gráficos realistas, fases 2 e 3**, no site. Decisão sua: prioridade mudou das obras para os gráficos; as obras ficam **pausadas, não encerradas**, com a fila em **Onde paramos** | Próxima obra ao retomar: I2 (remediação de área contaminada) |
+| 24/12/2026 | v4.1: **I2 (remediação de área contaminada) animada em corte** | Aguardando suas correções; próxima: I3 |
+| 24/12/2026 | v4.2: **mapa natural**: serra contínua no lugar das quadras de F, H e J, mar, praia, porto (Zona K), molhe e ponte estaiada | Pedido seu; confirme a lista de obras da Zona K |
 
 ## Gráficos realistas (v4.0)
 

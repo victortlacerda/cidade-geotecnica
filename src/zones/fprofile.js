@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { terrainHoles } from '../scene/terrain.js';
+import { terrainHoles, H as HT } from '../scene/terrain.js';
 import { detail } from '../scene/realism.js';
 import { makeTree } from '../life/life.js';
 import { ease, clamp01, win, mat, noclip, person } from './fund.js';
@@ -35,6 +35,18 @@ export function createProfile(engine, section, cfg) {
   top.receiveShadow = true; top.castShadow = true; cap.renderOrder = 2; [top, cap, bk].forEach((m) => { m.frustumCulled = false; root.add(m); });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(HOLE[1] - HOLE[0], HOLE[3] - HOLE[2]), mat(0x6f9c50, { r: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.set((HOLE[0] + HOLE[1]) / 2, -0.004, (HOLE[2] + HOLE[3]) / 2); ground.receiveShadow = true; root.add(ground);
+
+  // saia de terra: nas zonas F e H o terreno em volta é natural; a borda desce até a obra em 6 m
+  if (DZR) {
+    const pos = [], cl = [], id = [], w = 6, n = 6, ga = col(0x86a860), so = col(0x7a5a3a), P0 = [];
+    for (let x = HOLE[0]; x < HOLE[1]; x += 1) P0.push([x, HOLE[2], 0, 1]); for (let z = HOLE[2]; z < HOLE[3]; z += 1) P0.push([HOLE[1], z, -1, 0]);
+    const seg = (a, b) => { const o = pos.length / 3; for (const [x, z, dx, dz] of [a, b]) { const h = Math.max(0, HT(x + dx * -0.6, z + DZR + dz * -0.6)); for (let k = 0; k <= n; k++) { const f = k / n, y = h * (1 - f * f * (3 - 2 * f)) - 0.03 - 0.04 * f; pos.push(x + dx * (f * w - 0.7 * (k === 0)), y, z + dz * (f * w - 0.7 * (k === 0))); cl.push(ga.r, ga.g, ga.b); } } for (let k = 0; k < n; k++) id.push(o + k, o + k + 1, o + n + 1 + k, o + k + 1, o + n + 2 + k, o + n + 1 + k); };
+    for (let i = 0; i < P0.length - 1; i++) if (P0[i][2] === P0[i + 1][2]) seg(P0[i], P0[i + 1]);
+    // tampa da saia no plano do corte
+    { const h = Math.max(0, HT(X1, HOLE[2] + DZR - 0.6)); for (let k = 0; k < n; k++) { const f = k / n, g = (k + 1) / n, y = (q) => h * (1 - q * q * (3 - 2 * q)), o = pos.length / 3; for (const [q, yy] of [[f, y(f)], [f, -0.1], [g, y(g)], [g, -0.1]]) { pos.push(X1 - 0.025, yy, HOLE[2] + q * w); cl.push(so.r, so.g, so.b); } id.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); g.setIndex(id); g.computeVertexNormals();
+    const m = vm(); m.flatShading = false; detail(m, 'profile'); const sk = new THREE.Mesh(g, m); sk.receiveShadow = true; root.add(sk);
+  }
 
   // --- ajudantes para as obras
   const place = (o, x, z, yaw, dy = 0) => { const y = surf(z), s = surf(z + 0.6) - surf(z - 0.6); o.position.set(x, y + dy, z); o.rotation.set(Math.atan(-s / 1.2), yaw, 0); };

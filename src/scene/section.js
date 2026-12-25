@@ -71,7 +71,7 @@ export function createSection(engine) {
       while (root.children.length) { const c = root.children.pop(); c.geometry?.dispose(); }
       const mk = (pts, mat, fn) => { const m = new THREE.Mesh(strataWallGeometry(pts, fn || undefined), mat); m.receiveShadow = true; m.castShadow = false; root.add(m); return m; };
       // a parede de referência (com furo) fica em x1; o recorte vai até a borda do mundo
-      const xa = Math.max(box.x0, -WORLD.w / 2), xb = Math.min(box.x1, WORLD.w / 2);
+      const xa = Math.max(box.x0, WORLD.x0), xb = Math.min(box.x1, WORLD.x1);
       U.uBandX.value = box.face === 'z0' ? 1 : 0;
       if (box.face === 'z0') {
         // face em z = z0 (obras giradas, como a Zona E na avenida); o recorte vai de z0 até a frente do mundo

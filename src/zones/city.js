@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { LOTS, rng, REMOTE_DZ, RIVER } from '../config.js';
 import { buildRiver } from './river.js';
+import { buildCoast } from './coast.js';
 import { H } from '../scene/terrain.js';
 import { createBuildings } from '../kit/buildings.js';
 import { buildZones } from './vignettes.js';
@@ -19,6 +20,7 @@ export function buildCity(engine, dn) {
   };
   buildZones(ctx);
   buildRiver(ctx);
+  const coast = buildCoast(ctx);
 
   // prédios genéricos ao redor
   const B = [
@@ -61,12 +63,17 @@ export function buildCity(engine, dn) {
   hill(60, 106, -150, -98, 26, -0.5, (x, z) => (Math.abs(x - 81) > 7 || z < -104) && !(x < 82 && z > -124));
   for (let x = -108; x <= 108; x += 7) { if (Math.abs(x - 81) > 8 && Math.abs(x + 86) > 6) { pushT(x + R() * 2, RIVER.z1 + 2.6 + R()); pushT(x + R() * 2, RIVER.z0 - 2.6 - R()); } }
   void flat;
+  // mata da serra, dos contrafortes e do costão
+  const road = (x, z) => Math.abs(x - 121) < 11 || coast.near(x, z);
+  hill(-113, 116, -203, -158, 330, 2, (x, z) => !road(x, z)); hill(52, 140, -156, -112, 60, 1.2, (x, z) => !road(x, z) && !(x < 84 && z > -126)); hill(106, 150, -203, -153, 34, 2, (x, z) => (Math.abs(x - 121) > 8 || z < -160)); hill(-6, 3, -152, -104, 5, -0.5, (x, z) => !road(x, z));
   const TF = T.filter(([x, z]) => {
+    if (x > 104 && z > -112 && z < -60) return false;
     // evita estradas, fosso e o miolo das obras mais ocupadas
     if (x > 69 && x < 95 && z > -42 && z < -19) return false;
     return true;
   });
-  root.add(createTrees(TF));
+  // mata distante (serra) com copa simplificada; o resto com a copa completa
+  const TT = TF.filter(([x, z]) => !(z < -94 && coast.near(x, z))), far = ([, z]) => z < -153; root.add(createTrees(TT.filter((p) => !far(p)))); root.add(createTrees(TT.filter(far), 5, true));
   const dress = buildDressing(root, TRACKS, TF);
   buildBanks(root); buildTracks(root, TRACKS);
   root.userData.merge = mergeStatic(root, updaters);

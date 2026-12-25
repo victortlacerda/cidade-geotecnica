@@ -75,6 +75,7 @@ void dPlane() {
 vec4 dF(float s, vec2 o) { return textureGrad(uFbm, dUV * s + o, dUx * s, dUy * s); }
 vec4 dC(vec2 s, vec2 o) { return textureGrad(uCell, dUV * s + o, dUx * s, dUy * s); }
 vec2 sl(vec4 t) { return t.xy * 2.0 - 1.0; }
+float sdS(vec2 p, vec2 a, vec2 b) { vec2 u = b - a, v = p - a; return length(v - u * clamp(dot(v, u) / dot(u, u), 0.0, 1.0)); }
 vec3 dirtGround(vec3 base, float g, out float rough) {
   // solo compactado com pedrisco, manchas e tufos de grama; g = quanto a cor original já era verde
   vec4 a = dF(0.021, vec2(0.0)), b = dF(0.13, vec2(0.3)), f = dF(0.9, vec2(0.7)), st = dC(vec2(0.42), vec2(0.0));
@@ -107,7 +108,11 @@ const COLOR = {
     for (int i = 0; i < 14; i++) { vec4 r = uLots[i]; float e = min(min(w.x - r.x, r.y - w.x), min(w.y - r.z, r.w - w.y)); if (e > 0.0) wk = max(wk, 1.0 - smoothstep(2.2, 2.3, e)); }
     wk *= step(abs(vDP.y), 0.35) * step(0.8, vDN.y);
     vec3 base = vDP.y > -0.6 ? mix(vec3(0.40, 0.305, 0.205), diffuseColor.rgb * vec3(0.8, 0.72, 0.6), 0.25) : diffuseColor.rgb * 0.8;
-    vec3 gd = dirtGround(base, vDP.y > -0.6 ? g0 : 0.0, r0);
+    float sand = step(2.0, w.y) * smoothstep(131.6, 132.6, w.x), hr = step(w.y, -97.0);
+    vec3 gd = dirtGround(base, vDP.y > -0.6 ? (hr > 0.5 ? max(g0, smoothstep(0.2, 1.6, vDP.y) * 0.8) : g0) : 0.0, r0);
+    if (sand > 0.0) { vec4 s1 = dF(0.05, vec2(0.0)), s2 = dF(1.3, vec2(0.4)); float wt = smoothstep(-0.75, -1.05, vDP.y + (s1.b - 0.5) * 0.4); gd = mix(gd, vec3(0.63, 0.51, 0.34) * (0.82 + 0.22 * s1.b + 0.14 * s2.b) * mix(1.0, 0.52, wt), sand); dSlope = mix(dSlope, sl(s2) * 0.10 + sl(s1) * 0.14, sand); }
+    // encosta íngreme da serra e do costão: rocha aparente
+    { vec4 r1 = dF(0.06, vec2(0.2)), r2 = dC(vec2(0.13), vec2(0.4)); float rk = hr * smoothstep(0.80, 0.62, vDN.y + (r1.b - 0.5) * 0.22) * step(-1.6, vDP.y); vec4 r3 = dF(0.35, vec2(0.6)); gd = mix(gd, vec3(0.255, 0.225, 0.185) * (0.45 + 0.65 * r1.b + 0.35 * r3.b) * (0.94 + 0.08 * r2.b), rk * 0.9); dSlope += rk * (sl(r1) * 0.35 + sl(r3) * 0.22); }
     vec2 jt = abs(fract(w / 1.5) - 0.5); float jn = smoothstep(0.470, 0.488, max(jt.x, jt.y)); vec4 pv = dF(0.3, vec2(0.0)); float tile = textureGrad(uFbm, floor(w / 1.5) * 0.37, vec2(0.0), vec2(0.0)).a;
     vec3 cc = vec3(0.42, 0.405, 0.375) * (0.74 + 0.30 * pv.b + 0.16 * tile) * (1.0 - 0.45 * jn); dSlope *= 1.0 - wk; diffuseColor.rgb = mix(gd, cc, wk);`,
   profile: `
@@ -133,11 +138,17 @@ const COLOR = {
     diffuseColor.rgb = gls > 0.5 ? diffuseColor.rgb : mix(p2, p1, pnt); kR = vKP.z + mix((b.b - 0.5) * 0.2, d * 0.45, pnt) * (1.0 - gls); dSlope = sl(b) * mix(0.045, 0.015, pnt) * (1.0 - gls);`,
   water: `
     vec2 w = vDP.xz; vec4 a = texture2D(uFbm, w * 0.035 + vec2(uTime * 0.010, uTime * 0.004)), b = texture2D(uFbm, w * 0.12 - vec2(uTime * 0.016, -uTime * 0.010)), c = texture2D(uFbm, w * 0.42 + vec2(uTime * 0.03, uTime * 0.02));
-    float sh = smoothstep(4.6, 1.2, min(w.y + 85.0, -71.0 - w.y));
-    diffuseColor.rgb = mix(vec3(0.020, 0.075, 0.085), vec3(0.085, 0.150, 0.115), clamp(a.b * 0.55 + sh * 0.65, 0.0, 1.0)); diffuseColor.a = mix(0.96, 0.78, sh); dSlope = sl(a) * 0.05 + sl(b) * 0.075 + sl(c) * 0.055;
+    float sea = smoothstep(108.0, 118.0, w.x), sx = w.x - 147.5 - 3.5 * sin(w.y * 0.07), bch = step(2.0, w.y);
+    float sh = smoothstep(4.6, 1.2, min(w.y + 85.0, -71.0 - w.y)) * (1.0 - sea); sh = max(sh, bch * smoothstep(17.0, 0.0, sx));
+    diffuseColor.rgb = mix(vec3(0.020, 0.075, 0.085), vec3(0.085, 0.150, 0.115), clamp(a.b * 0.55 + sh * 0.65, 0.0, 1.0)); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.010, 0.070, 0.105), vec3(0.07, 0.27, 0.27), clamp(sh + 0.25 * a.b, 0.0, 1.0)), sea); diffuseColor.a = mix(0.96, 0.78, sh); dSlope = sl(a) * 0.05 + sl(b) * 0.075 + sl(c) * 0.055; dSlope += sea * (sl(texture2D(uFbm, w * 0.017 + vec2(-uTime * 0.006, 0.0))) * 0.12 + sl(b) * 0.05);
     // espuma: nas margens, em volta dos pilares da ponte e da ensecadeira, com esteira rio abaixo
-    float fm = smoothstep(0.55, 0.0, min(w.y + 83.6, -72.4 - w.y)) * 0.55; for (int i = 0; i < 4; i++) { vec2 pc = vec2(i < 2 ? 78.3 : 83.7, (i == 0 || i == 2) ? -74.8 : -81.2), dq = w - pc; fm = max(fm, smoothstep(0.55, 0.0, abs(length(dq) - 0.75))); fm = max(fm, step(0.0, dq.x) * smoothstep(5.0, 0.0, dq.x) * smoothstep(0.5 + dq.x * 0.16, 0.0, abs(dq.y)) * 0.7); }
-    vec2 bq = abs(w - vec2(95.0, -78.0)) - vec2(5.1, 3.1); fm = max(fm, smoothstep(0.5, 0.0, abs(max(bq.x, bq.y)))); fm *= smoothstep(0.42, 0.72, b.b * 0.5 + c.b * 0.6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.68, 0.66), fm * 0.8); diffuseColor.a = max(diffuseColor.a, fm * 0.9); if (uWet > 0.01) dSlope += sl(texture2D(uFbm, w * 1.7 + vec2(uTime * 0.7, -uTime * 0.6))) * 0.25 * uWet; dRough = fm * 0.6;`,
+    float fm = smoothstep(0.55, 0.0, min(w.y + 83.6, -72.4 - w.y)) * 0.55 * step(w.x, 110.0); for (int i = 0; i < 4; i++) { vec2 pc = vec2(i < 2 ? 78.3 : 83.7, (i == 0 || i == 2) ? -74.8 : -81.2), dq = w - pc; fm = max(fm, smoothstep(0.55, 0.0, abs(length(dq) - 0.75))); fm = max(fm, step(0.0, dq.x) * smoothstep(5.0, 0.0, dq.x) * smoothstep(0.5 + dq.x * 0.16, 0.0, abs(dq.y)) * 0.7); }
+    vec2 bq = abs(w - vec2(95.0, -78.0)) - vec2(5.1, 3.1); fm = max(fm, smoothstep(0.5, 0.0, abs(max(bq.x, bq.y)))); 
+    // mar: ondas que quebram na praia, espuma no costão, no molhe e na ponta do cais
+    float ph = fract(sx * 0.105 + uTime * 0.075 + a.b * 0.5), wv = bch * smoothstep(26.0, 6.0, sx) * (smoothstep(0.86, 0.97, ph) * smoothstep(1.0, 0.985, ph) + 0.55 * smoothstep(0.55, 0.95, ph) * smoothstep(0.62, 0.8, c.b)); wv = max(wv, bch * smoothstep(1.9 + 1.2 * sin(uTime * 0.7 + w.y * 0.12), 0.0, sx));
+    float dk = 99.0; vec2 q0 = vec2(143.0, -114.0), q1 = vec2(176.0, -110.0), q2 = vec2(199.0, -88.0), q3 = vec2(205.0, -60.0); dk = min(dk, sdS(w, q0, q1)); dk = min(dk, sdS(w, q1, q2)); dk = min(dk, sdS(w, q2, q3));
+    fm = max(fm, max(wv, 0.9 * smoothstep(7.0, 4.2, dk))); fm = max(fm, step(w.y, -106.0) * smoothstep(2.8, 0.0, abs(w.x - 147.6 - 7.0 * sin(w.y * 0.09) - 4.0 * sin(w.y * 0.21 + 1.0))) * 0.9);
+    fm *= smoothstep(0.42, 0.72, b.b * 0.5 + c.b * 0.6 + wv * 0.25); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.68, 0.66), fm * 0.8); diffuseColor.a = max(diffuseColor.a, fm * 0.9); if (uWet > 0.01) dSlope += sl(texture2D(uFbm, w * 1.7 + vec2(uTime * 0.7, -uTime * 0.6))) * 0.25 * uWet; dRough = fm * 0.6;`,
   leaf: `
     vec4 a = texture2D(uFbm, vDP.xz * 0.03); diffuseColor.rgb *= 0.78 + 0.5 * a.b;`,
 };
@@ -242,7 +253,7 @@ export function createSky(engine) {
     for (const [u, k] of [['uZen', 'zen'], ['uHor', 'hor'], ['uGnd', 'gnd'], ['uSunC', 'sun']]) U[u].value.copy(A.set(a[k])).lerp(B.set(b[k]), f);
     U.uSunD.value.copy(sunDir); U.uNight.value = Math.max(0, (p - 0.6) / 0.4); U.uClouds.value = lerp(a.clouds, b.clouds, f); scene.environmentIntensity = lerp(a.ev, b.ev, f);
     if (rain > 0) { const g = 0.62 * lerp(1, 0.06, U.uNight.value) * (p > 0.4 && p < 0.7 ? 0.6 : 1); GREY.setRGB(g * 0.92, g * 0.97, g * 1.03); U.uZen.value.lerp(GREY.clone().multiplyScalar(0.62), rain * 0.92); U.uHor.value.lerp(GREY, rain * 0.9); U.uSunC.value.multiplyScalar(1 - rain * 0.95); U.uClouds.value *= 1 - rain * 0.6; }
-    scene.fog.color.copy(U.uHor.value); scene.fog.near = lerp(420, 130, rain); scene.fog.far = lerp(900, 620, rain);
+    scene.fog.color.copy(U.uHor.value); scene.fog.near = lerp(560, 170, rain); scene.fog.far = lerp(1300, 800, rain);
     if (Math.abs(rain - lastR) > 0.12 || (rain !== lastR && (rain === 0 || rain === 1))) { lastR = rain; lastP = -9; }
     if (Math.abs(p - lastP) > 0.06 || (p !== lastP && (p === 0 || p === 1))) { lastP = p; const n = pm.fromScene(envScene, 0, 0.1, 100); scene.environment = n.texture; rt?.dispose(); rt = n; }
   };
@@ -285,7 +296,7 @@ export function createPipeline(engine) {
       gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0; }`, { tC: { value: main.texture }, tA: { value: ao2.texture }, tB: { value: b1.texture }, tD: cu.tD, uNF: cu.uNF, uDof: { value: 0 }, uFoc: { value: 100 }, uPx: { value: new THREE.Vector2() }, uAO: { value: 0.9 }, uBloom: { value: 0.55 } });
   const v = new THREE.Vector2();
   // reflexo do entorno na água: a cena espelhada no nível do rio, em baixa resolução e só quando o rio aparece de perto
-  const WY = -1.3, rCam = new THREE.PerspectiveCamera(), rRT = new THREE.WebGLRenderTarget(640, 384, { type: THREE.HalfFloatType }), S = new THREE.Matrix4().makeScale(1, -1, 1), rPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WY - 0.02), rBox = new THREE.Box3(new THREE.Vector3(-115, -1.5, -84), new THREE.Vector3(115, -1.1, -72)), fr = new THREE.Frustum(), pv = new THREE.Matrix4(), B = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1); let water, n = 0; uRefl.value = rRT.texture;
+  const WY = -1.3, rCam = new THREE.PerspectiveCamera(), rRT = new THREE.WebGLRenderTarget(640, 384, { type: THREE.HalfFloatType }), S = new THREE.Matrix4().makeScale(1, -1, 1), rPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WY - 0.02), rBox = new THREE.Box3(new THREE.Vector3(-115, -1.5, -84), new THREE.Vector3(215, -1.1, -72)), fr = new THREE.Frustum(), pv = new THREE.Matrix4(), B = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1); let water, n = 0; uRefl.value = rRT.texture;
   function reflect() {
     water ??= scene.getObjectByName('river-water'); const cut = pipe.section?.root.visible; pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(pv); const near = rBox.distanceToPoint(camera.position) < 150;
     if (cut || !near || !water || !fr.intersectsBox(rBox) || camera.position.y < 0) { uReflOn.value = 0; return; } uReflOn.value = 1; if (n++ % 2) return;

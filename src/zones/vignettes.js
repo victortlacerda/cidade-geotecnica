@@ -90,7 +90,7 @@ export function buildZones(ctx) {
     const len = DAM.x1 - DAM.x0;
     const g = new THREE.ExtrudeGeometry(prof, { depth: len, bevelEnabled: false });
     g.rotateY(-Math.PI / 2); g.translate(DAM.x1, 0, DAM.zc);
-    const dam = new THREE.Mesh(g, mat(0xcdc3ab)); dam.castShadow = dam.receiveShadow = true; add(dam);
+    const dam = new THREE.Mesh(g, mat(0x62703a)); dam.castShadow = dam.receiveShadow = true; add(dam);
     add(box(len - 4, 0.2, 2.6, 0x7d8087, DAM.cx, DAM.crest + 0.1, DAM.zc));
     // reservatório: células do terreno abaixo do nível d'água
     const wp = [];
