@@ -1,14 +1,14 @@
 # 🏗️ Cidade Geotécnica 3D — Roadmap e Planejamento
 
-> Nome provisório. Versão 4.2 · 24/12/2026
-> Status: **56 obras animadas em corte, de 85 no catálogo.** A próxima da fila está em **Onde paramos** logo abaixo.
+> Nome provisório. Versão 4.4 · 25/12/2026
+> Status: **58 obras animadas em corte, de 85 no catálogo.** A próxima da fila está em **Onde paramos** logo abaixo.
 > Publicação: site em https://victortlacerda.github.io/cidade-geotecnica/, atualizado sozinho a cada envio para a `main` (GitHub Actions).
 
 ---
 
 ## 📍 Onde paramos (leia primeiro)
 
-As obras foram pausadas em 23/12/2026 para refazer os gráficos e retomadas em 24/12 com a **I2 (remediação, v4.1)**. No mesmo dia o mapa ganhou litoral, porto, serra e ponte estaiada (v4.2). A próxima da fila é a **I3**.
+As obras foram pausadas em 23/12/2026 para refazer os gráficos e retomadas em 24/12 com a **I2 (remediação, v4.1)**. No mesmo dia o mapa ganhou litoral, porto, serra e ponte estaiada (v4.2). Em 25/12 entraram a **I3 (poço de monitoramento, v4.3)** e a **K1 (cais em estacas-prancha, v4.4)**. As próximas da fila são a **K2** e a **K3**.
 
 ### Feito e a fazer, por zona
 
@@ -22,16 +22,17 @@ As obras foram pausadas em 23/12/2026 para refazer os gráficos e retomadas em 2
 | F Obras de terra e encostas | 5 de 8 | F6 solos colapsíveis, F7 solos expansivos, F9 drenagem em obras de terra |
 | G Investigação e ensaios | 12 de 13 | G13 laboratório (prédio-ícone, sem animação de obra) |
 | H Barragens e rejeitos | 2 de 6 | H2 enrocamento, H3 barragem de rejeitos (alteamentos), H5 pilha de estéril, H6 vertedouro e drenagem interna |
-| I Geotecnia ambiental | 2 de 5 | I3 poços de monitoramento, I4 encerramento de aterro, I5 tratamento de chorume |
+| I Geotecnia ambiental | 3 de 5 | I4 encerramento de aterro, I5 tratamento de chorume |
 | J Pontes e obras em rio | 2 de 2 | nenhuma (ideias: proteção de margens, dragagem) |
-| K Porto e costa (nova) | 0 de 6 | K1 cais de estacas-prancha, K2 quebra-mar, K3 ponte estaiada (fundação do mastro), K4 dragagem e aterro hidráulico, K5 retroárea sobre solo mole, K6 erosão e engorda de praia |
-| **Total** | **56 de 85** | **29** |
+| K Porto e costa | 1 de 6 | K2 quebra-mar, K3 ponte estaiada (fundação do mastro), K4 dragagem e aterro hidráulico, K5 retroárea sobre solo mole, K6 erosão e engorda de praia |
+| **Total** | **58 de 85** | **27** |
 
 ### Ordem proposta para retomar
 
 - [x] 1a. I2
-- [ ] 1b. I3 (prioridade 2)
-- [ ] 1c. K1, K2 e K3 (sugestão minha, depende de você confirmar a lista da Zona K)
+- [x] 1b. I3
+- [x] 1c. K1
+- [ ] 1d. K2 e K3
 - [ ] 2. G13, que fecha a Zona G e já abre caminho para o repositório de estudo
 - [ ] 3. H3, H2, H5, H6
 - [ ] 4. C10, C5, C12, C15, C11, C8, C9
@@ -41,7 +42,7 @@ As obras foram pausadas em 23/12/2026 para refazer os gráficos e retomadas em 2
 
 ### O que depende de você
 
-As sequências e os valores das 56 obras ainda esperam sua confirmação (já respondidas: decisões da Zona A em 4.2.1 e camisa metálica na J1); os números são **exemplo, não é de projeto**.
+As sequências e os valores das 58 obras ainda esperam sua confirmação (já respondidas: decisões da Zona A em 4.2.1 e camisa metálica na J1); os números são **exemplo, não é de projeto**.
 
 - [ ] Sequências das zonas A (4.3), B (4B), C (4C), D (4D), E (4E), F (4F), G (4G) e H (4H)
 - [ ] J1: comprimento e diâmetro das estacas, camisa perdida ou recuperada, ensecadeira ou forma suspensa
@@ -50,7 +51,9 @@ As sequências e os valores das 56 obras ainda esperam sua confirmação (já re
 - [ ] G12: inclinômetro no aterro, na encosta ou na escavação
 - [ ] Mapa: altura da ponte e túnel em corte sob o rio
 - [ ] Lista de obras da Zona I
-- [ ] Lista de obras da Zona K (as seis são sugestões minhas)
+- [x] Lista de obras da Zona K (seis obras confirmadas por você em 25/12)
+- [ ] I3: diâmetros reais do furo e do tubo, comprimento do filtro, K e porosidade
+- [ ] K1: parâmetros do solo, sobrecarga, desnível de maré, força do navio, espaçamento dos tirantes
 - [ ] I2: contaminante (hoje gasolina), tipo de barreira (hoje carvão ativado), profundidades e meta de benzeno
 - [ ] Perguntas abertas da seção 10 (nome do app, público, variantes de barragem)
 
@@ -78,9 +81,9 @@ As sequências e os valores das 56 obras ainda esperam sua confirmação (já re
 | F — Obras de terra e encostas | [x] | 5/8 | [ ] |
 | G — Investigação e ensaios | [x] | 12/13 | [ ] |
 | H — Barragens e rejeitos | [x] | 2/6 | [ ] |
-| I — Geotecnia ambiental | [ ] | 2/5 | [ ] |
+| I — Geotecnia ambiental | [ ] | 3/5 | [ ] |
 | J — Pontes e obras em rio | [x] | 2/2 | [ ] |
-| K — Porto e costa | [ ] | 0/6 | [ ] |
+| K — Porto e costa | [x] | 1/6 | [ ] |
 
 ---
 
@@ -138,6 +141,13 @@ As oito zonas: **A Túneis · B Fundação direta · C Fundação profunda · D 
 
 **Mapa v4.2, litoral e serra (pedido seu).** F, H e J saíram das quadras: ficam no pé de uma serra contínua, com estrada de terra subindo a encosta e só a estrada da margem do rio na frente. O rio desemboca no mar à direita. Rodovia litorânea com viaduto, **ponte estaiada** na foz (vão central de 50 m, mastros de 42 m, proporções de maquete) e túnel rodoviário na serra. **Zona K**: porto com cais, dois portêineres, contêineres e navio; praia com calçadão, coqueiros, quiosques e ondas; molhe de enrocamento com farol. A ponte pequena continua sendo a da J1 (ponte local).
 - Pendente: se a ponte da J1 também deve crescer (exige refazer a animação dela) e se a Zona K deve ter outras obras.
+
+**I3 Poço de monitoramento (v4.3, animada em corte).** Mesma seção da I1, vista de perto, com larguras ampliadas. 1 Perfuração com trado oco até 12,9 m → 2 Tubo de PVC e filtro de 8,9 a 12,5 m → 3 Pré-filtro, selo de bentonita e calda de cimento → 4 Laje, tampa e desenvolvimento → 5 Nível d'água e sentido do fluxo com três poços → 6 Amostragem em baixa vazão.
+- Valores (exemplo, não é de projeto): gradiente de 0,84% e velocidade de 27 m/ano, calculados pelo plano dos três poços com K = 2·10⁻⁵ m/s e porosidade efetiva de 20%.
+
+**K1 Cais em cortina de estacas-prancha (v4.4, animada em corte).** Ampliação do cais no sentido da praia, seção no plano z = 6,5. 1 Cravação da cortina com guindaste sobre balsa → 2 Parede de ancoragem e aterro até o tirante → 3 Longarina e tirantes → 4 Aterro final, viga de coroamento, defensas e pavimento → 5 Dragagem na frente → 6 Operação com sobrecarga, empuxos e força no tirante.
+- Cálculo (exemplo, não é de projeto): apoio livre, areia φ = 30°, 18 e 10 kN/m³, 20 kPa de sobrecarga, água no mesmo nível dos dois lados, FS 1,5 no passivo. Resultado: 164 kN/m no tirante, cerca de 390 kN por barra a cada 2,4 m. Ancoragem a 17,5 m, com as cunhas sem se cruzar.
+- Simplificação a rever: o cálculo usa só areia, mas a seção mostra argila, areia e silte; não entram o desnível de maré nem a força do navio.
 
 ### 2.2 Termos que entendi (confirme, pois veio de áudio)
 
@@ -994,6 +1004,7 @@ Vi só as imagens do vídeo, sem áudio. Parece um site WebGL; não consigo conf
 | 24/12/2026 | v4.0: **gráficos realistas, fases 2 e 3**, no site. Decisão sua: prioridade mudou das obras para os gráficos; as obras ficam **pausadas, não encerradas**, com a fila em **Onde paramos** | Próxima obra ao retomar: I2 (remediação de área contaminada) |
 | 24/12/2026 | v4.1: **I2 (remediação de área contaminada) animada em corte** | Aguardando suas correções; próxima: I3 |
 | 24/12/2026 | v4.2: **mapa natural**: serra contínua no lugar das quadras de F, H e J, mar, praia, porto (Zona K), molhe e ponte estaiada | Pedido seu; confirme a lista de obras da Zona K |
+| 25/12/2026 | v4.3 e v4.4: **I3 (poço de monitoramento) e K1 (cais em estacas-prancha) animadas em corte** | Lista da Zona K confirmada; próximas: K2 e K3 |
 
 ## Gráficos realistas (v4.0)
 
